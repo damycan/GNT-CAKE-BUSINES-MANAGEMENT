@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bakery Owner Portal</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #181014; color: #fdf4f6; max-width: 960px; margin: 2rem auto; padding: 1rem; }
+    .card { background: #261820; padding: 1.4rem; border-radius: 12px; margin-bottom: 1.25rem; border: 1px solid rgba(255,255,255,0.08); }
+    input, select, textarea, button { width: 100%; padding: 0.7rem; margin-top: 0.45rem; border-radius: 8px; border: 1px solid #47313d; box-sizing: border-box; }
+    input, select, textarea { background: #181014; color: #fff; }
+    button { background: #e11d48; color: #fff; font-weight: 600; border: none; cursor: pointer; margin-top: 0.85rem; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.8rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.8rem; font-size: 0.88rem; }
+    th, td { text-align: left; padding: 0.55rem; border-bottom: 1px solid #3c2833; }
+    .msg { margin-top: 0.6rem; font-size: 0.9rem; color: #6ee7b7; }
+  </style>
+</head>
+<body>
+  <h1>Bakery Owner Portal</h1>
+
+  <div class="card" id="activationCard">
+    <h2>1. Activate License Key</h2>
+    <input type="text" id="activateClientId" placeholder="Client ID (auto-filled from URL if present)" />
+    <input type="text" id="activateLicenseKey" placeholder="License Key (e.g., LIC-XXXX-XXXX)" />
+    <button type="button" onclick="activateLicense()">Activate License</button>
+    <p id="activateMsg" class="msg"></p>
+  </div>
+
+  <div class="card" id="loginCard">
+    <h2>2. Owner Dashboard Login</h2>
+    <input type="text" id="loginClientId" placeholder="Client ID" />
+    <input type="text" id="loginLicenseKey" placeholder="License Key" />
+    <input type="password" id="ownerPin" placeholder="Owner PIN (default: 1234)" />
+    <button type="button" onclick="loadOwnerDashboard()">Unlock Dashboard</button>
+    <p id="loginMsg" class="msg"></p>
+  </div>
+
+  <div id="dashboard" style="display:none;">
+    <div class="card">
+      <h2>Storefront Settings</h2>
+      <div class="grid-2">
+        <input type="text" id="bizNameInput" placeholder="Business Name" />
+        <input type="text" id="taglineInput" placeholder="Tagline" />
+        <input type="text" id="whatsappInput" placeholder="WhatsApp Number (e.g., 2567...)" />
+        <input type="text" id="logoUrlInput" placeholder="Logo Image URL" />
+      </div>
+      <input type="password" id="newPinInput" placeholder="New Owner PIN (optional)" />
+      <button type="button" onclick="saveSettings()">Save Settings</button>
+      <p id="settingsMsg" class="msg"></p>
+    </div>
+
+    <div class="card">
+      <h2>Add Cake / Menu Item</h2>
+      <div class="grid-2">
+        <input type="text" id="cakeTitle" placeholder="Cake Title" />
+        <input type="number" id="cakePrice" placeholder="Price (UGX)" />
+        <input type="text" id="cakeBadge" placeholder="Badge (e.g., Best Seller)" />
+        <select id="cakeMediaType">
+          <option value="image">Image</option>
+          <option value="video">Video</option>
+        </select>
+      </div>
+      <input type="text" id="cakeImageUrl" placeholder="Image or Video URL" />
+      <textarea id="cakeDesc" rows="2" placeholder="Description"></textarea>
+      <button type="button" onclick="addCatalogItem()">Add to Catalog</button>
+      <p id="catalogMsg" class="msg"></p>
+      <table>
+        <thead><tr><th>Title</th><th>Price (UGX)</th><th>Badge</th></tr></thead>
+        <tbody id="catalogRows"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Customer Orders</h2>
+      <table>
+        <thead><tr><th>Order ID</th><th>Customer</th><th>Phone</th><th>Cake</th><th>Delivery</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody id="ordersRows"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Record Payment & Ledger</h2>
+      <div class="grid-2">
+        <input type="text" id="payOrderId" placeholder="Order ID (optional)" />
+        <input type="number" id="payAmount" placeholder="Amount (UGX)" />
+        <input type="text" id="payMethod" placeholder="Method (MTN MoMo, Airtel, Cash)" />
+        <input type="text" id="payNote" placeholder="Note" />
+      </div>
+      <button type="button" onclick="recordPayment()">Record Payment</button>
+      <p id="ledgerMsg" class="msg"></p>
+      <table>
+        <thead><tr><th>Entry ID</th><th>Type</th><th>Amount (UGX)</th><th>Method</th><th>Date</th></tr></thead>
+        <tbody id="ledgerRows"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbz3jSC888Xz5JPLTMkR788zPUtclb7iOkQYaZqoC95leU1hZ3_SFQEPNVP_bteUIpx8/exec";
+    const urlClient = new URLSearchParams(window.location.search).get('client') || '';
+    if (urlClient) {
+      document.getElementById('activateClientId').value = urlClient;
+      document.getElementById('loginClientId').value = urlClient;
+    }
+
+    async function apiPost(payload) {
+      const action = payload.action || '';
+      const res = await fetch(`${API_URL}?action=${encodeURIComponent(action)}`, {
+        method: 'POST',
+        cache: 'no-store',
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    function getAuth() {
+      return {
+        client_id: document.getElementById('loginClientId').value.trim(),
+        license_key: document.getElementById('loginLicenseKey').value.trim(),
+        pin: document.getElementById('ownerPin').value.trim()
+      };
+    }
+
+    async function activateLicense() {
+      const client_id = document.getElementById('activateClientId').value.trim();
+      const license_key = document.getElementById('activateLicenseKey').value.trim();
+      const msg = document.getElementById('activateMsg');
+      msg.textContent = 'Activating...';
+
+      const data = await apiPost({ action: 'activateLicense', client_id, license_key });
+      if (!data.ok) {
+        msg.style.color = '#fca5a5';
+        msg.textContent = data.error || 'Activation failed.';
+        return;
+      }
+      msg.style.color = '#6ee7b7';
+      msg.textContent = data.message || 'License activated.';
+      document.getElementById('loginClientId').value = client_id;
+      document.getElementById('loginLicenseKey').value = license_key;
+    }
+
+    async function loadOwnerDashboard() {
+      const auth = getAuth();
+      const msg = document.getElementById('loginMsg');
+      msg.textContent = 'Loading dashboard...';
+
+      const data = await apiPost({ action: 'getOwnerData', ...auth });
+      if (!data.ok) {
+        msg.style.color = '#fca5a5';
+        msg.textContent = data.error || 'Could not unlock dashboard.';
+        return;
+      }
+
+      msg.style.color = '#6ee7b7';
+      msg.textContent = 'Dashboard unlocked.';
+      document.getElementById('dashboard').style.display = 'block';
+
+      const s = data.settings || {};
+      document.getElementById('bizNameInput').value = s.business_name || '';
+      document.getElementById('taglineInput').value = s.tagline || '';
+      document.getElementById('whatsappInput').value = s.whatsapp || '';
+      document.getElementById('logoUrlInput').value = s.logo_url || '';
+
+      document.getElementById('catalogRows').innerHTML = (data.catalog || []).map(c => `
+        <tr><td>${c.title}</td><td>${Number(c.price_ugx || 0).toLocaleString()}</td><td>${c.badge || ''}</td></tr>
+      `).join('');
+
+      document.getElementById('ordersRows').innerHTML = (data.orders || []).map(o => `
+        <tr>
+          <td>${o.order_id}</td>
+          <td>${o.customer_name}</td>
+          <td>${o.phone}</td>
+          <td>${o.cake_title}</td>
+          <td>${o.delivery_date}</td>
+          <td>${o.status}</td>
+          <td>
+            <select onchange="updateOrderStatus('${o.order_id}', this.value)">
+              <option value="">Change...</option>
+              <option value="CONFIRMED">CONFIRMED</option>
+              <option value="BAKING">BAKING</option>
+              <option value="COMPLETED">COMPLETED</option>
+              <option value="CANCELLED">CANCELLED</option>
+            </select>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('ledgerRows').innerHTML = (data.ledger || []).map(l => `
+        <tr><td>${l.entry_id}</td><td>${l.entry_type}</td><td>${Number(l.amount_ugx || 0).toLocaleString()}</td><td>${l.method || ''}</td><td>${l.recorded_at || ''}</td></tr>
+      `).join('');
+    }
+
+    async function saveSettings() {
+      const auth = getAuth();
+      const msg = document.getElementById('settingsMsg');
+      const data = await apiPost({
+        action: 'updateSettings',
+        ...auth,
+        business_name: document.getElementById('bizNameInput').value.trim(),
+        tagline: document.getElementById('taglineInput').value.trim(),
+        whatsapp: document.getElementById('whatsappInput').value.trim(),
+        logo_url: document.getElementById('logoUrlInput').value.trim(),
+        new_pin: document.getElementById('newPinInput').value.trim()
+      });
+      msg.textContent = data.ok ? 'Settings saved.' : (data.error || 'Failed to save settings.');
+      if (data.ok && document.getElementById('newPinInput').value.trim()) {
+        document.getElementById('ownerPin').value = document.getElementById('newPinInput').value.trim();
+        document.getElementById('newPinInput').value = '';
+      }
+      if (data.ok) loadOwnerDashboard();
+    }
+
+    async function addCatalogItem() {
+      const auth = getAuth();
+      const msg = document.getElementById('catalogMsg');
+      const data = await apiPost({
+        action: 'addCatalogItem',
+        ...auth,
+        title: document.getElementById('cakeTitle').value.trim(),
+        price_ugx: document.getElementById('cakePrice').value,
+        badge: document.getElementById('cakeBadge').value.trim(),
+        media_type: document.getElementById('cakeMediaType').value,
+        image_url: document.getElementById('cakeImageUrl').value.trim(),
+        description: document.getElementById('cakeDesc').value.trim()
+      });
+      msg.textContent = data.ok ? 'Cake added to catalog.' : (data.error || 'Failed to add cake.');
+      if (data.ok) loadOwnerDashboard();
+    }
+
+    async function updateOrderStatus(orderId, status) {
+      if (!status) return;
+      const auth = getAuth();
+      const data = await apiPost({ action: 'updateOrderStatus', ...auth, order_id: orderId, status });
+      if (data.ok) loadOwnerDashboard();
+      else alert(data.error || 'Failed to update order.');
+    }
+
+    async function recordPayment() {
+      const auth = getAuth();
+      const msg = document.getElementById('ledgerMsg');
+      const data = await apiPost({
+        action: 'recordPayment',
+        ...auth,
+        order_id: document.getElementById('payOrderId').value.trim(),
+        amount_ugx: document.getElementById('payAmount').value,
+        method: document.getElementById('payMethod').value.trim(),
+        note: document.getElementById('payNote').value.trim()
+      });
+      msg.textContent = data.ok ? 'Payment recorded.' : (data.error || 'Failed to record payment.');
+      if (data.ok) loadOwnerDashboard();
+    }
+  </script>
+</body>
+</html>

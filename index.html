@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cake Showcase & Order Portal</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #181014; color: #fdf4f6; max-width: 960px; margin: 2rem auto; padding: 1rem; }
+    .card { background: #261820; padding: 1.4rem; border-radius: 12px; margin-bottom: 1.25rem; border: 1px solid rgba(255,255,255,0.08); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+    .cake-card { background: #181014; padding: 1rem; border-radius: 10px; border: 1px solid #3c2833; }
+    .cake-card img { width: 100%; height: 160px; object-fit: cover; border-radius: 8px; }
+    input, select, textarea, button { width: 100%; padding: 0.7rem; margin-top: 0.45rem; border-radius: 8px; border: 1px solid #47313d; box-sizing: border-box; }
+    input, select, textarea { background: #181014; color: #fff; }
+    button { background: #e11d48; color: #fff; font-weight: 600; border: none; cursor: pointer; margin-top: 0.85rem; }
+    .msg { margin-top: 0.6rem; font-size: 0.9rem; color: #6ee7b7; }
+  </style>
+</head>
+<body>
+  <header class="card">
+    <h1 id="storeTitle">Cake Showcase & Order Portal</h1>
+    <p id="storeTagline">Freshly baked cakes ordered online.</p>
+  </header>
+
+  <section class="card">
+    <h2>Available Cakes</h2>
+    <div id="catalogGrid" class="grid">Loading catalog...</div>
+  </section>
+
+  <section class="card">
+    <h2>Place an Order</h2>
+    <input type="text" id="customerName" placeholder="Your Name" />
+    <input type="text" id="customerPhone" placeholder="Phone / WhatsApp (e.g., 2567...)" />
+    <select id="selectedCake"></select>
+    <input type="date" id="deliveryDate" />
+    <textarea id="orderNotes" rows="2" placeholder="Custom message or delivery notes"></textarea>
+    <button type="button" onclick="submitOrder()">Submit Order</button>
+    <p id="orderMsg" class="msg"></p>
+  </section>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbz3jSC888Xz5JPLTMkR788zPUtclb7iOkQYaZqoC95leU1hZ3_SFQEPNVP_bteUIpx8/exec";
+    const clientId = new URLSearchParams(window.location.search).get('client') || 'genesis-cake-up-bakery-6810';
+
+    async function loadStorefront() {
+      const res = await fetch(`${API_URL}?action=getStorefront&client_id=${encodeURIComponent(clientId)}`, {
+        cache: 'no-store'
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        document.getElementById('catalogGrid').textContent = data.error || 'Could not load storefront.';
+        return;
+      }
+
+      if (data.settings) {
+        document.getElementById('storeTitle').textContent = data.settings.business_name || 'Cake Showcase & Order Portal';
+        document.getElementById('storeTagline').textContent = data.settings.tagline || '';
+      }
+
+      const items = data.catalog || [];
+      document.getElementById('catalogGrid').innerHTML = items.length
+        ? items.map(c => `
+            <div class="cake-card">
+              ${c.image_url ? `<img src="${c.image_url}" alt="${c.title || 'Cake'}" />` : ''}
+              <h3>${c.title || 'Cake'}</h3>
+              <p>${c.description || ''}</p>
+              <strong>UGX ${Number(c.price_ugx || 0).toLocaleString()}</strong>
+            </div>
+          `).join('')
+        : 'No cakes listed yet.';
+
+      document.getElementById('selectedCake').innerHTML = items.length
+        ? items.map(c => `<option value="${c.title}">${c.title} — UGX ${Number(c.price_ugx || 0).toLocaleString()}</option>`).join('')
+        : '<option value="Custom Cake">Custom Cake</option>';
+    }
+
+    async function submitOrder() {
+      const msg = document.getElementById('orderMsg');
+      msg.textContent = 'Submitting order...';
+      const payload = {
+        action: 'createOrder',
+        client_id: clientId,
+        customer_name: document.getElementById('customerName').value.trim(),
+        phone: document.getElementById('customerPhone').value.trim(),
+        cake_title: document.getElementById('selectedCake').value,
+        delivery_date: document.getElementById('deliveryDate').value,
+        notes: document.getElementById('orderNotes').value.trim()
+      };
+      const res = await fetch(`${API_URL}?action=createOrder`, {
+        method: 'POST',
+        cache: 'no-store',
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      msg.textContent = data.ok
+        ? `Order placed (${data.order_id || 'confirmed'}).`
+        : (data.error || 'Could not place order.');
+    }
+
+    loadStorefront();
+  </script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Developer Client Provisioning</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; max-width: 760px; margin: 2rem auto; padding: 1rem; }
+    .card { background: #1e293b; padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem; }
+    input, button { width: 100%; padding: 0.75rem; margin-top: 0.5rem; border-radius: 8px; border: 1px solid #334155; box-sizing: border-box; }
+    input { background: #0f172a; color: #fff; }
+    button { background: #f97316; color: #fff; font-weight: 600; border: none; cursor: pointer; margin-top: 1rem; }
+    .confirm-box { background: #064e3b; border: 1px solid #10b981; padding: 1rem; border-radius: 8px; margin-top: 1rem; display: none; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.6rem; border-bottom: 1px solid #334155; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Register New Client</h2>
+    <input type="password" id="devKey" placeholder="Developer Master Key" />
+    <input type="text" id="bizName" placeholder="Client Business Name" />
+    <input type="email" id="clientEmail" placeholder="Client Google Email" />
+    <button onclick="registerClient()" type="button">Create Sheet & Generate License</button>
+    <div id="confirmationBox" class="confirm-box"></div>
+  </div>
+
+  <div class="card">
+    <h3>Registered Clients</h3>
+    <button onclick="loadClients()" type="button" style="background:#334155;">Refresh List</button>
+    <table>
+      <thead>
+        <tr><th>Client ID</th><th>Business</th><th>License Key</th><th>Status</th><th>Action</th></tr>
+      </thead>
+      <tbody id="clientRows"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbz3jSC888Xz5JPLTMkR788zPUtclb7iOkQYaZqoC95leU1hZ3_SFQEPNVP_bteUIpx8/exec";
+
+    async function postApi(payload) {
+      const action = payload.action || '';
+      const endpoint = `${API_URL}?action=${encodeURIComponent(action)}`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        cache: 'no-store',
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    async function registerClient() {
+      const box = document.getElementById('confirmationBox');
+      box.style.display = 'block';
+      box.style.background = '#1e293b';
+      box.textContent = 'Creating client Google Sheet and license key...';
+
+      const data = await postApi({
+        action: 'registerClient',
+        dev_key: document.getElementById('devKey').value,
+        business_name: document.getElementById('bizName').value,
+        client_email: document.getElementById('clientEmail').value
+      });
+
+      if (!data.ok) {
+        box.style.background = '#7f1d1d';
+        box.textContent = 'Error: ' + data.error;
+        return;
+      }
+
+      const c = data.confirmation;
+      const baseExec = API_URL;
+      const storeUrl = `${baseExec}?page=index&client=${encodeURIComponent(c.client_id)}`;
+      const ownerUrl = `${baseExec}?page=owner&client=${encodeURIComponent(c.client_id)}`;
+
+      box.style.background = '#064e3b';
+      box.innerHTML = `
+        <strong>${c.message}</strong><br><br>
+        <b>Business:</b> ${c.business_name}<br>
+        <b>Client ID:</b> <code>${c.client_id}</code><br>
+        <b>License Key:</b> <code>${c.license_key}</code><br>
+        <b>Owner Link:</b> <a href="${ownerUrl}" style="color:#6ee7b7" target="_blank">${ownerUrl}</a><br>
+        <b>Store Link:</b> <a href="${storeUrl}" style="color:#6ee7b7" target="_blank">${storeUrl}</a>
+      `;
+      loadClients();
+    }
+
+    async function loadClients() {
+      const data = await postApi({
+        action: 'listClients',
+        dev_key: document.getElementById('devKey').value
+      });
+      if (!data.ok) return alert(data.error);
+
+      document.getElementById('clientRows').innerHTML = data.clients.map(c => `
+        <tr>
+          <td>${c.client_id}</td>
+          <td>${c.business_name}</td>
+          <td><code>${c.license_key}</code></td>
+          <td>${c.status}</td>
+          <td><button onclick="toggleStatus('${c.client_id}')" type="button" style="margin:0;padding:0.4rem;">Toggle</button></td>
+        </tr>
+      `).join('');
+    }
+
+    async function toggleStatus(clientId) {
+      const data = await postApi({
+        action: 'toggleClientStatus',
+        dev_key: document.getElementById('devKey').value,
+        client_id: clientId
+      });
+      if (data.ok) loadClients();
+      else alert(data.error);
+    }
+  </script>
+</body>
+</html>
