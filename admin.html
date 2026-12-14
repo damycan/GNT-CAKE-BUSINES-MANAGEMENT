@@ -3,116 +3,504 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Developer Client Provisioning</title>
+  <title>Admin — Client & License Provisioning</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; max-width: 760px; margin: 2rem auto; padding: 1rem; }
-    .card { background: #1e293b; padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem; }
-    input, button { width: 100%; padding: 0.75rem; margin-top: 0.5rem; border-radius: 8px; border: 1px solid #334155; box-sizing: border-box; }
-    input { background: #0f172a; color: #fff; }
-    button { background: #f97316; color: #fff; font-weight: 600; border: none; cursor: pointer; margin-top: 1rem; }
-    .confirm-box { background: #064e3b; border: 1px solid #10b981; padding: 1rem; border-radius: 8px; margin-top: 1rem; display: none; }
-    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.9rem; }
-    th, td { text-align: left; padding: 0.6rem; border-bottom: 1px solid #334155; }
+    :root {
+      --bg-dark: #0b0e17;
+      --bg-card: #141927;
+      --bg-input: #1c2336;
+      --bg-box: #0f1420;
+      --accent: #ff2e63;
+      --accent-hover: #e01e50;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --text-main: #ffffff;
+      --text-muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 28px 16px 64px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -20%;
+      background: radial-gradient(circle at 18% 20%, rgba(255, 46, 99, 0.14), transparent 45%),
+                  radial-gradient(circle at 82% 80%, rgba(56, 189, 248, 0.10), transparent 45%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      margin-bottom: 24px;
+    }
+
+    .page-header h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"] {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px 18px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      background: #242d45;
+    }
+
+    .btn-copy {
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-left: 8px;
+      white-space: nowrap;
+    }
+
+    .btn-copy:hover {
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .status-banner {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      min-height: 20px;
+    }
+
+    .status-ok { color: var(--success); }
+    .status-err { color: var(--danger); }
+    .status-info { color: var(--text-muted); }
+
+    .result-box {
+      display: none;
+      margin-top: 18px;
+      background: var(--bg-box);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .result-row {
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      word-break: break-all;
+    }
+
+    .result-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .link-anchor {
+      color: #60a5fa;
+      text-decoration: underline;
+    }
+
+    .list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .list-header .card-title {
+      margin-bottom: 0;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+
+    .mini-link {
+      color: #ff6b93;
+      text-decoration: none;
+      font-weight: 600;
+      margin-right: 10px;
+    }
+
+    .mini-link:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h2>Register New Client</h2>
-    <input type="password" id="devKey" placeholder="Developer Master Key" />
-    <input type="text" id="bizName" placeholder="Client Business Name" />
-    <input type="email" id="clientEmail" placeholder="Client Google Email" />
-    <button onclick="registerClient()" type="button">Create Sheet & Generate License</button>
-    <div id="confirmationBox" class="confirm-box"></div>
-  </div>
+  <div class="container">
+    <div class="page-header">
+      <h1>Admin Portal</h1>
+      <p>Register bakery clients, provision sheets/licenses, and generate GitHub Pages Owner & Store links</p>
+    </div>
 
-  <div class="card">
-    <h3>Registered Clients</h3>
-    <button onclick="loadClients()" type="button" style="background:#334155;">Refresh List</button>
-    <table>
-      <thead>
-        <tr><th>Client ID</th><th>Business</th><th>License Key</th><th>Status</th><th>Action</th></tr>
-      </thead>
-      <tbody id="clientRows"></tbody>
-    </table>
+    <div class="card">
+      <h2 class="card-title">Register New Client</h2>
+      <form id="registerClientForm">
+        <div class="form-group">
+          <label for="businessName">Business Name *</label>
+          <input type="text" id="businessName" placeholder="e.g., MME Bakery" required />
+        </div>
+
+        <div class="form-group">
+          <label for="ownerEmail">Owner Email *</label>
+          <input type="email" id="ownerEmail" placeholder="e.g., owner@example.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="ownerWhatsapp">Bakery WhatsApp Number (digits with country code)</label>
+          <input type="tel" id="ownerWhatsapp" placeholder="e.g., 256746803012" />
+        </div>
+
+        <button type="submit" class="btn-primary" id="createBtn">
+          Create Sheet & Generate License
+        </button>
+
+        <div id="formStatus" class="status-banner status-info"></div>
+      </form>
+
+      <div id="resultBox" class="result-box">
+        <div class="result-row"><strong>Business:</strong> <span id="resBusiness"></span></div>
+        <div class="result-row">
+          <strong>Client ID:</strong> <span id="resClientId"></span>
+          <button type="button" class="btn-copy" onclick="copyText('resClientId')">Copy</button>
+        </div>
+        <div class="result-row">
+          <strong>License Key:</strong> <span id="resLicenseKey"></span>
+          <button type="button" class="btn-copy" onclick="copyText('resLicenseKey')">Copy</button>
+        </div>
+        <div class="result-row">
+          <strong>Owner Link:</strong>
+          <a id="resOwnerLink" class="link-anchor" href="#" target="_blank" rel="noopener noreferrer"></a>
+          <button type="button" class="btn-copy" onclick="copyHref('resOwnerLink')">Copy</button>
+        </div>
+        <div class="result-row">
+          <strong>Store Link:</strong>
+          <a id="resStoreLink" class="link-anchor" href="#" target="_blank" rel="noopener noreferrer"></a>
+          <button type="button" class="btn-copy" onclick="copyHref('resStoreLink')">Copy</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="list-header">
+        <h2 class="card-title">Registered Clients</h2>
+        <button type="button" class="btn-secondary" id="refreshBtn" onclick="loadClients()">Refresh List</button>
+      </div>
+      <div id="clientsStatus" class="status-banner status-info" style="margin-top: 0; margin-bottom: 10px;"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Client ID</th>
+              <th>Business</th>
+              <th>License Key</th>
+              <th>Portals</th>
+            </tr>
+          </thead>
+          <tbody id="clientsBody">
+            <tr>
+              <td colspan="4" style="color: var(--text-muted);">Click "Refresh List" to load registered clients.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbwLctz0W37kvH0cg7MSBSp2wQh5alGOqueOIXEINE0O1SDbEk6tHqsu0mji8Ue66bSc/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbybZODU6d0pha1BXpCg0B4ghyXPRjntanjL0sgobunbVGlm4e85tZwYGRWp0wF9SvRk/exec";
+    const GITHUB_BASE = "https://damycan.github.io/GNT-CAKE-BUSINES-MANAGEMENT";
 
-    async function postApi(payload) {
-      const action = payload.action || '';
-      const endpoint = `${API_URL}?action=${encodeURIComponent(action)}`;
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        cache: 'no-store',
-        body: JSON.stringify(payload)
-      });
-      return res.json();
+    function buildPortalLinks(clientId) {
+      const encoded = encodeURIComponent(String(clientId || "").trim());
+      return {
+        ownerLink: `${GITHUB_BASE}/owner.html?client=${encoded}`,
+        storeLink: `${GITHUB_BASE}/index.html?client=${encoded}`
+      };
     }
 
-    async function registerClient() {
-      const box = document.getElementById('confirmationBox');
-      box.style.display = 'block';
-      box.style.background = '#1e293b';
-      box.textContent = 'Creating client Google Sheet and license key...';
+    function slugifyClientId(businessName) {
+      const base = String(businessName || "client")
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      const suffix = Math.floor(1000 + Math.random() * 9000);
+      return `${base || "bakery"}-${suffix}`;
+    }
 
-      const data = await postApi({
-        action: 'registerClient',
-        dev_key: document.getElementById('devKey').value,
-        business_name: document.getElementById('bizName').value,
-        client_email: document.getElementById('clientEmail').value
-      });
+    async function safeApiRequest(url, options = {}) {
+      const response = await fetch(url, options);
+      const rawText = await response.text();
 
-      if (!data.ok) {
-        box.style.background = '#7f1d1d';
-        box.textContent = 'Error: ' + data.error;
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${rawText.slice(0, 140)}`);
+      }
+
+      try {
+        return JSON.parse(rawText);
+      } catch (err) {
+        throw new Error("Backend did not return valid JSON. Check Code.gs ContentService output & Web App deployment.");
+      }
+    }
+
+    function setBanner(el, message, type = "info") {
+      el.textContent = message;
+      el.className = `status-banner status-${type}`;
+    }
+
+    function renderCreatedClient(payload, fallbackBusiness, fallbackWhatsapp) {
+      const data = payload.data || payload;
+      const clientId = data.clientId || data.client_id || slugifyClientId(fallbackBusiness);
+      const business = data.businessName || data.business_name || fallbackBusiness;
+      const licenseKey = data.licenseKey || data.license_key || "PRO-ACTIVE";
+      const links = buildPortalLinks(clientId);
+
+      document.getElementById("resBusiness").textContent = business;
+      document.getElementById("resClientId").textContent = clientId;
+      document.getElementById("resLicenseKey").textContent = licenseKey;
+
+      const ownerEl = document.getElementById("resOwnerLink");
+      ownerEl.href = links.ownerLink;
+      ownerEl.textContent = links.ownerLink;
+
+      const storeEl = document.getElementById("resStoreLink");
+      storeEl.href = links.storeLink;
+      storeEl.textContent = links.storeLink;
+
+      document.getElementById("resultBox").style.display = "block";
+    }
+
+    document.getElementById("registerClientForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById("formStatus");
+      const createBtn = document.getElementById("createBtn");
+
+      const businessName = document.getElementById("businessName").value.trim();
+      const ownerEmail = document.getElementById("ownerEmail").value.trim();
+      const ownerWhatsapp = document.getElementById("ownerWhatsapp").value.trim().replace(/[^0-9]/g, "");
+
+      if (!businessName || !ownerEmail) {
+        setBanner(statusEl, "Please enter both Business Name and Owner Email.", "err");
         return;
       }
 
-      const c = data.confirmation;
-      const baseExec = API_URL;
-      const storeUrl = `${baseExec}?page=index&client=${encodeURIComponent(c.client_id)}`;
-      const ownerUrl = `${baseExec}?page=owner&client=${encodeURIComponent(c.client_id)}`;
+      createBtn.disabled = true;
+      setBanner(statusEl, "Creating client sheet and generating license...", "info");
 
-      box.style.background = '#064e3b';
-      box.innerHTML = `
-        <strong>${c.message}</strong><br><br>
-        <b>Business:</b> ${c.business_name}<br>
-        <b>Client ID:</b> <code>${c.client_id}</code><br>
-        <b>License Key:</b> <code>${c.license_key}</code><br>
-        <b>Owner Link:</b> <a href="${ownerUrl}" style="color:#6ee7b7" target="_blank">${ownerUrl}</a><br>
-        <b>Store Link:</b> <a href="${storeUrl}" style="color:#6ee7b7" target="_blank">${storeUrl}</a>
-      `;
-      loadClients();
-    }
+      try {
+        const result = await safeApiRequest(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "registerClient",
+            businessName: businessName,
+            ownerEmail: ownerEmail,
+            whatsapp: ownerWhatsapp
+          })
+        });
+
+        if (result.success === false || result.error) {
+          throw new Error(result.error || result.message || "Failed to register client.");
+        }
+
+        renderCreatedClient(result, businessName, ownerWhatsapp);
+        setBanner(statusEl, "Client created successfully with GitHub Pages links.", "ok");
+        loadClients();
+      } catch (err) {
+        console.error("Registration error:", err);
+        setBanner(statusEl, `Error: ${err.message}`, "err");
+      } finally {
+        createBtn.disabled = false;
+      }
+    });
 
     async function loadClients() {
-      const data = await postApi({
-        action: 'listClients',
-        dev_key: document.getElementById('devKey').value
-      });
-      if (!data.ok) return alert(data.error);
+      const tbody = document.getElementById("clientsBody");
+      const statusEl = document.getElementById("clientsStatus");
+      setBanner(statusEl, "Loading registered clients...", "info");
 
-      document.getElementById('clientRows').innerHTML = data.clients.map(c => `
-        <tr>
-          <td>${c.client_id}</td>
-          <td>${c.business_name}</td>
-          <td><code>${c.license_key}</code></td>
-          <td>${c.status}</td>
-          <td><button onclick="toggleStatus('${c.client_id}')" type="button" style="margin:0;padding:0.4rem;">Toggle</button></td>
-        </tr>
-      `).join('');
+      try {
+        const data = await safeApiRequest(`${API_URL}?action=getClients`);
+        const clients = Array.isArray(data) ? data : (data.clients || data.data || []);
+
+        if (!clients.length) {
+          tbody.innerHTML = `<tr><td colspan="4" style="color: var(--text-muted);">No clients found in registry yet.</td></tr>`;
+          setBanner(statusEl, "0 clients loaded.", "info");
+          return;
+        }
+
+        tbody.innerHTML = "";
+        clients.forEach((client) => {
+          const cid = client.clientId || client.client_id || "";
+          const bname = client.businessName || client.business_name || "Unnamed Bakery";
+          const lkey = client.licenseKey || client.license_key || "—";
+          const links = buildPortalLinks(cid);
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${escapeHtml(cid)}</td>
+            <td>${escapeHtml(bname)}</td>
+            <td>${escapeHtml(lkey)}</td>
+            <td>
+              <a class="mini-link" href="${links.ownerLink}" target="_blank" rel="noopener noreferrer">Owner</a>
+              <a class="mini-link" href="${links.storeLink}" target="_blank" rel="noopener noreferrer">Store</a>
+            </td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        setBanner(statusEl, `Loaded ${clients.length} client(s).`, "ok");
+      } catch (err) {
+        console.error("Load clients error:", err);
+        tbody.innerHTML = `<tr><td colspan="4" style="color: var(--danger);">Could not load client list.</td></tr>`;
+        setBanner(statusEl, `Error: ${err.message}`, "err");
+      }
     }
 
-    async function toggleStatus(clientId) {
-      const data = await postApi({
-        action: 'toggleClientStatus',
-        dev_key: document.getElementById('devKey').value,
-        client_id: clientId
-      });
-      if (data.ok) loadClients();
-      else alert(data.error);
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """);
     }
+
+    function copyText(elementId) {
+      const text = document.getElementById(elementId).textContent;
+      navigator.clipboard?.writeText(text);
+    }
+
+    function copyHref(anchorId) {
+      const href = document.getElementById(anchorId).href;
+      navigator.clipboard?.writeText(href);
+    }
+
+    loadClients();
   </script>
 </body>
 </html>
