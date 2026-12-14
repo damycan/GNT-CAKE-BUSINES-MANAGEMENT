@@ -182,7 +182,7 @@
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbz3jSC888Xz5JPLTMkR788zPUtclb7iOkQYaZqoC95leU1hZ3_SFQEPNVP_bteUIpx8/exec";
+    const API_URL = 'https://script.google.com/macros/s/AKfycbybZODU6d0pha1BXpCg0B4ghyXPRjntanjL0sgobunbVGlm4e85tZwYGRWp0wF9SvRk/exec';
 
     function getClientId() {
       const params = new URLSearchParams(window.location.search);
@@ -252,7 +252,8 @@
       });
 
       if (!data || !data.ok) {
-        statusEl.textContent = (data && data.error) || 'Client or license not found.';
+        const ver = data && data.debugVersion ? ' [' + data.debugVersion + ']' : '';
+        statusEl.textContent = ((data && data.error) || 'Client or license not found.') + ver;
         gridEl.innerHTML = '';
         return;
       }
@@ -332,7 +333,7 @@
         return;
       }
 
-      setMsg('orderMsg', 'Order submitted successfully!', false);
+      setMsg('orderMsg', 'Order submitted successfully! Reference: ' + (data.order_id || ''), false);
       document.getElementById('orderForm').reset();
     }
 
