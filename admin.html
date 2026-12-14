@@ -306,7 +306,7 @@
       </div>
     </div>
 
-<div class="card">
+    <div class="card">
       <div class="list-header">
         <h2 class="card-title">Registered Clients</h2>
         <button type="button" class="btn-secondary" id="refreshBtn" onclick="loadClients()">Refresh List</button>
@@ -486,19 +486,6 @@
         .replace(/"/g, """);
     }
 
-    function copyText(elementId) {
-      const el = document.getElementById(elementId);
-      if (!el) return;
-      navigator.clipboard?.writeText(el.textContent || "");
-    }
-
-    function copyHref(anchorId) {
-      const el = document.getElementById(anchorId);
-      if (!el || !el.href) return;
-      navigator.clipboard?.writeText(el.href);
-    }
-
-    loadClients();
     function copyText(elementId) {
       const el = document.getElementById(elementId);
       if (!el) return;
