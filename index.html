@@ -6,336 +6,489 @@
   <title>Cake Showcase & Order Portal</title>
   <style>
     :root {
-      --bg: #121013;
-      --panel: #1d1920;
-      --panel-2: #26212a;
-      --text: #f7f4f8;
-      --muted: #b8b0bd;
-      --accent: #e11d48;
-      --accent-hover: #be123c;
-      --border: #362f3d;
-      --ok: #22c55e;
-      --err: #fb7185;
+      --bg-dark: #0b0e17;
+      --bg-card: #141927;
+      --bg-input: #1c2336;
+      --accent: #ff2e63;
+      --accent-hover: #e01e50;
+      --whatsapp: #25d366;
+      --whatsapp-hover: #1ebe5d;
+      --text-main: #ffffff;
+      --text-muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.1);
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
 
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding: 20px;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
     }
 
-    .container {
-      max-width: 980px;
-      margin: 0 auto;
+    /* Animated Ambient Background */
+    body::before {
+      content: "";
+      position: fixed;
+      top: -20%; left: -10%;
+      width: 140%; height: 140%;
+      background: radial-gradient(circle at 20% 25%, rgba(255, 46, 99, 0.14), transparent 45%),
+                  radial-gradient(circle at 80% 75%, rgba(56, 189, 248, 0.10), transparent 45%);
+      animation: bgFloat 14s ease-in-out infinite alternate;
+      z-index: -1;
+      pointer-events: none;
     }
 
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
+    @keyframes bgFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-2%, 2%) scale(1.04); }
+    }
+
+    @keyframes cardEntrance {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 28px 18px 60px; }
+
+    header {
+      text-align: center;
+      margin-bottom: 34px;
+      animation: cardEntrance 0.5s ease-out;
+    }
+    header h1 { font-size: 2rem; font-weight: 800; letter-spacing: 0.4px; }
+    header p { color: var(--text-muted); margin-top: 6px; font-size: 0.95rem; }
+
+    .section-title {
+      font-size: 1.3rem;
+      font-weight: 700;
       margin-bottom: 18px;
-    }
-
-    h1, h2, h3 {
-      margin-top: 0;
-    }
-
-    .muted {
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .cakes-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-      margin-top: 12px;
-    }
-
-    .cake-card {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      align-items: center;
       gap: 10px;
     }
 
-    .cake-media {
-      width: 100%;
-      height: 160px;
-      object-fit: cover;
-      border-radius: 8px;
-      background: var(--bg);
+    /* Catalog Grid: Keeps 1 cake large & centered, scales cleanly for multiple cakes */
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 360px));
+      justify-content: center;
+      gap: 22px;
+      margin-bottom: 44px;
     }
 
-    .cake-price {
+    .cake-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      animation: cardEntrance 0.55s ease-out backwards;
+    }
+    .cake-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(255, 46, 99, 0.5);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    }
+    .cake-card img {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+      background: #101522;
+    }
+    .cake-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .cake-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 6px; }
+    .cake-price { color: var(--accent); font-weight: 800; font-size: 1.05rem; margin-bottom: 8px; }
+    .cake-desc { color: var(--text-muted); font-size: 0.9rem; line-height: 1.45; margin-bottom: 16px; flex: 1; }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 16px;
       font-weight: 700;
-      color: #fda4af;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      width: 100%;
+    }
+    .btn-accent:hover { background: var(--accent-hover); transform: scale(1.01); }
+
+    /* Order Form Panel */
+    .order-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-bottom: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
     }
 
-    label {
-      display: block;
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
+    .form-group { display: flex; flex-direction: column; gap: 7px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { font-size: 0.85rem; font-weight: 600; color: #cbd5e1; }
 
-    input, select, textarea, button {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
+    input, select, textarea {
+      background: var(--bg-input);
       border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
+      border-radius: 10px;
+      padding: 12px 14px;
+      color: #fff;
       font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
     }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 
-    button {
-      background: var(--accent);
-      border: none;
-      font-weight: 600;
+    /* Fulfillment Radio Buttons (Delivery vs Pickup) */
+    .fulfillment-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .radio-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
       cursor: pointer;
+      font-weight: 600;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .radio-card input[type="radio"] { accent-color: var(--accent); width: 17px; height: 17px; cursor: pointer; }
+    .radio-card.active {
+      border-color: var(--accent);
+      background: rgba(255, 46, 99, 0.12);
     }
 
-    button:hover {
-      background: var(--accent-hover);
+    /* Live WhatsApp Message Formatting Box */
+    .wa-preview-box {
+      background: #0f1420;
+      border: 1px dashed rgba(37, 211, 102, 0.45);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 18px 0;
+    }
+    .wa-preview-header {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--whatsapp);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .wa-preview-text {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      line-height: 1.5;
     }
 
-    .msg {
-      margin-top: 10px;
-      font-size: 0.92rem;
-      min-height: 1.3em;
-      word-break: break-word;
+    .btn-whatsapp {
+      background: var(--whatsapp);
+      color: #062110;
+      border: none;
+      border-radius: 12px;
+      padding: 15px 20px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background 0.2s, transform 0.15s;
     }
+    .btn-whatsapp:hover { background: var(--whatsapp-hover); transform: translateY(-1px); }
 
-    .msg.err {
-      color: var(--err);
-    }
-
-    .msg.ok {
-      color: var(--ok);
-    }
+    .status-msg { text-align: center; margin-top: 12px; font-size: 0.9rem; color: var(--text-muted); }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="card">
-      <h1 id="storeTitle">Cake Showcase & Order Portal</h1>
-      <p id="storeTagline" class="muted">Freshly baked cakes ordered online.</p>
+    <header>
+      <h1 id="storeTitle">Loading Bakery...</h1>
+      <p id="storeSubtitle">Freshly baked to order • Select a cake below or customize yours</p>
+    </header>
+
+    <h2 class="section-title">Available Cakes</h2>
+    <div id="catalogGrid" class="catalog-grid">
+      <p style="color: var(--text-muted);">Loading cake catalog...</p>
     </div>
 
-    <div class="card">
-      <h2>Available Cakes</h2>
-      <div id="catalogStatus" class="muted">Loading cakes...</div>
-      <div id="cakesGrid" class="cakes-grid"></div>
-    </div>
-
-    <div class="card">
-      <h2>Place an Order</h2>
-      <form id="orderForm" onsubmit="submitOrder(event)">
+    <div class="order-panel" id="orderSection">
+      <h2 class="section-title">Complete Your Cake Order</h2>
+      <form id="cakeOrderForm">
         <div class="form-grid">
-          <div>
-            <label for="customerName">Your Name</label>
-            <input id="customerName" type="text" placeholder="Your Name" required />
+          <div class="form-group">
+            <label for="custName">Your Name *</label>
+            <input type="text" id="custName" placeholder="e.g., Sarah Namukasa" required />
           </div>
-          <div>
-            <label for="customerPhone">Phone / WhatsApp (e.g. 2567...)</label>
-            <input id="customerPhone" type="tel" placeholder="Phone / WhatsApp (e.g. 2567...)" required />
+
+          <div class="form-group">
+            <label for="custPhone">Phone / WhatsApp Number *</label>
+            <input type="tel" id="custPhone" placeholder="e.g., 2567XXXXXXXX" required />
           </div>
-          <div>
-            <label for="cakeSelect">Select Cake</label>
+
+          <div class="form-group">
+            <label for="cakeSelect">Select Cake / Category *</label>
             <select id="cakeSelect" required>
-              <option value="">Select a cake...</option>
+              <option value="Custom Birthday Cake">Custom Birthday Cake</option>
             </select>
           </div>
-          <div>
-            <label for="deliveryDate">Preferred Date</label>
-            <input id="deliveryDate" type="date" required />
+
+          <div class="form-group">
+            <label for="prefDate">Preferred Date *</label>
+            <input type="date" id="prefDate" required />
+          </div>
+
+          <div class="form-group">
+            <label for="sizeFlavors">Size & Flavors *</label>
+            <input type="text" id="sizeFlavors" placeholder="e.g., 2 kg, Chocolate Fudge" required />
+          </div>
+
+          <div class="form-group">
+            <label for="themeNotes">Design Theme / Inscription</label>
+            <input type="text" id="themeNotes" placeholder="e.g., Happy Birthday Amina!" />
+          </div>
+
+          <div class="form-group full">
+            <label>Fulfillment *</label>
+            <div class="fulfillment-options">
+              <label class="radio-card active" id="optDelivery">
+                <input type="radio" name="fulfillment" value="Local Delivery" checked />
+                Delivery
+              </label>
+              <label class="radio-card" id="optPickup">
+                <input type="radio" name="fulfillment" value="Bakery Pickup" />
+                Pickup
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group full" id="addressGroup">
+            <label for="deliveryAddress">Delivery Address *</label>
+            <input type="text" id="deliveryAddress" placeholder="e.g., Ggaba Road, Near Shell Station" required />
           </div>
         </div>
-        <div style="margin-bottom: 12px;">
-          <label for="orderNotes">Custom message or delivery notes</label>
-          <input id="orderNotes" type="text" placeholder="Custom message or delivery notes" />
+
+        <!-- Auto-Populated WhatsApp Message Formatting Preview -->
+        <div class="wa-preview-box">
+          <div class="wa-preview-header">WhatsApp Message Formatting (Auto-Generated)</div>
+          <div class="wa-preview-text" id="waPreview"></div>
         </div>
-        <button type="submit">Submit Order</button>
-        <div id="orderMsg" class="msg"></div>
+
+        <button type="submit" class="btn-whatsapp" id="submitBtn">
+          Send Order to WhatsApp Now
+        </button>
+        <div class="status-msg" id="formStatus"></div>
       </form>
     </div>
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbwLctz0W37kvH0cg7MSBSp2wQh5alGOqueOIXEINE0O1SDbEk6tHqsu0mji8Ue66bSc/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbybZODU6d0pha1BXpCg0B4ghyXPRjntanjL0sgobunbVGlm4e85tZwYGRWp0wF9SvRk/exec";
+    const params = new URLSearchParams(window.location.search);
+    const clientId = params.get("client") || "";
 
-    function getClientId() {
-      const params = new URLSearchParams(window.location.search);
-      return (params.get('client') || params.get('client_id') || '').trim();
+    // Default fallback WhatsApp number if client registry doesn't supply one
+    let bakeryWhatsApp = "256746803012";
+
+    const fields = {
+      name: document.getElementById("custName"),
+      phone: document.getElementById("custPhone"),
+      cake: document.getElementById("cakeSelect"),
+      date: document.getElementById("prefDate"),
+      details: document.getElementById("sizeFlavors"),
+      theme: document.getElementById("themeNotes"),
+      address: document.getElementById("deliveryAddress"),
+      preview: document.getElementById("waPreview")
+    };
+
+    function getFulfillment() {
+      const checked = document.querySelector('input[name="fulfillment"]:checked');
+      return checked ? checked.value : "Local Delivery";
     }
 
-    async function apiGet(paramsObj) {
-      const url = new URL(API_URL);
-      Object.entries(paramsObj).forEach(([k, v]) => {
-        if (v !== undefined && v !== null && String(v).trim() !== '') {
-          url.searchParams.set(k, String(v).trim());
-        }
-      });
+    function buildWhatsAppMessage() {
+      const fulfillment = getFulfillment();
+      const nameVal = fields.name.value.trim() || "[Your Name]";
+      const phoneVal = fields.phone.value.trim() || "[Phone Number]";
+      const addressVal = fulfillment === "Bakery Pickup"
+        ? "N/A (Customer Pickup)"
+        : (fields.address.value.trim() || "[Delivery Address]");
+      const cakeVal = fields.cake.value || "Custom Cake";
+      const detailsVal = fields.details.value.trim() || "[Size & Flavors]";
+      const dateVal = fields.date.value || "[Preferred Date]";
+      const themeVal = fields.theme.value.trim() || "None";
 
-      const res = await fetch(url.toString(), {
-        method: 'GET',
-        redirect: 'follow'
+      return `*New Cake Order* 🎂
+-----------------------
+*Name:* ${nameVal}
+*Phone:* ${phoneVal}
+*Address:* ${addressVal}
+*Category:* ${cakeVal}
+*Details:* ${detailsVal}
+*Preferred Date:* ${dateVal}
+*Fulfillment:* ${fulfillment}
+*Theme/Notes:* ${themeVal}
+-----------------------
+Please confirm price & availability!`;
+    }
+
+    function updatePreview() {
+      fields.preview.textContent = buildWhatsAppMessage();
+    }
+
+    // Toggle Delivery vs Pickup UI & Address requirement
+    document.querySelectorAll('input[name="fulfillment"]').forEach(radio => {
+      radio.addEventListener("change", () => {
+        const isDelivery = radio.value === "Local Delivery";
+        document.getElementById("optDelivery").classList.toggle("active", isDelivery);
+        document.getElementById("optPickup").classList.toggle("active", !isDelivery);
+        const addrGroup = document.getElementById("addressGroup");
+        addrGroup.style.display = isDelivery ? "flex" : "none";
+        fields.address.required = isDelivery;
+        updatePreview();
       });
-      const text = await res.text();
-      try {
-        return JSON.parse(text);
-      } catch (err) {
-        return {
-          ok: false,
-          error: 'Server returned invalid JSON (HTTP ' + res.status + ').'
-        };
+    });
+
+    // Live-bind all form inputs to update the WhatsApp preview
+    Object.values(fields).forEach(el => {
+      if (el && el.tagName) {
+        el.addEventListener("input", updatePreview);
+        el.addEventListener("change", updatePreview);
       }
-    }
+    });
 
-    function setMsg(id, text, isError) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.textContent = text || '';
-      el.className = 'msg ' + (isError ? 'err' : 'ok');
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
-    }
-
-    function selectCakeByName(name) {
-      const sel = document.getElementById('cakeSelect');
-      if (!sel) return;
-      sel.value = name;
-      document.getElementById('orderForm')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    function selectCakeForOrder(cakeName, cakePrice) {
+      const label = cakePrice ? `${cakeName} (${cakePrice} UGX)` : cakeName;
+      let exists = Array.from(fields.cake.options).some(opt => opt.value === label);
+      if (!exists) {
+        const opt = new Option(label, label);
+        fields.cake.add(opt);
+      }
+      fields.cake.value = label;
+      updatePreview();
+      document.getElementById("orderSection").scrollIntoView({ behavior: "smooth" });
     }
 
     async function loadStorefront() {
-      const clientId = getClientId();
-      const statusEl = document.getElementById('catalogStatus');
-      const gridEl = document.getElementById('cakesGrid');
-      const selectEl = document.getElementById('cakeSelect');
-
+      updatePreview();
       if (!clientId) {
-        statusEl.textContent = 'Client or license not found.';
+        document.getElementById("storeTitle").textContent = "Storefront Ready";
         return;
       }
 
-      const data = await apiGet({
-        action: 'getStorefrontData',
-        client: clientId,
-        client_id: clientId
-      });
+      try {
+        const res = await fetch(`${API_URL}?action=getStorefrontData&client=${encodeURIComponent(clientId)}`);
+        const data = await res.json();
 
-      if (!data || !data.ok) {
-        const ver = data && data.debugVersion ? ' [' + data.debugVersion + ']' : '';
-        statusEl.textContent = ((data && data.error) || 'Client or license not found.') + ver;
-        gridEl.innerHTML = '';
-        return;
-      }
+        if (data.businessName) {
+          document.getElementById("storeTitle").textContent = data.businessName;
+          document.title = `${data.businessName} — Cake Showcase & Order Portal`;
+        }
+        if (data.whatsapp) {
+          bakeryWhatsApp = String(data.whatsapp).replace(/[^0-9]/g, "");
+        }
 
-      if (data.business_name) {
-        document.getElementById('storeTitle').textContent = data.business_name;
-        document.title = data.business_name + ' - Cake Showcase & Order Portal';
-      }
-      if (data.tagline) {
-        document.getElementById('storeTagline').textContent = data.tagline;
-      }
+        const grid = document.getElementById("catalogGrid");
+        const cakes = data.cakes || data.catalog || [];
 
-      const catalog = Array.isArray(data.catalog) ? data.catalog : [];
-      if (!catalog.length) {
-        statusEl.textContent = 'No cakes listed yet.';
-        gridEl.innerHTML = '';
-        return;
-      }
+        if (!cakes.length) {
+          grid.innerHTML = `<p style="color: var(--text-muted);">No cakes listed yet. Use the custom order form below!</p>`;
+          return;
+        }
 
-      statusEl.textContent = '';
-      selectEl.innerHTML = '<option value="">Select a cake...</option>';
+        grid.innerHTML = "";
+        cakes.forEach((cake, idx) => {
+          const name = cake.name || cake.title || `Cake ${idx + 1}`;
+          const price = cake.price ? Number(cake.price).toLocaleString() : "";
+          const desc = cake.description || cake.details || "";
+          const img = cake.image || cake.imageUrl || "https://via.placeholder.com/400x260?text=Cake";
 
-      gridEl.innerHTML = catalog.map((item, i) => {
-        const name = String(item.name || item.title || item.cake_name || ('Cake ' + (i + 1))).trim();
-        const price = item.price_ugx || item.price || '';
-        const desc = String(item.description || item.details || '').trim();
-        const imgUrl = String(item.image_url || item.media_url || item.image || '').trim();
-        const safeNameAttr = name.replace(/'/g, "\\'").replace(/"/g, '"');
+          // Add to dropdown
+          const optionLabel = price ? `${name} (${price} UGX)` : name;
+          fields.cake.add(new Option(optionLabel, optionLabel));
 
-        const opt = document.createElement('option');
-        opt.value = name;
-        opt.textContent = price ? `${name} (${Number(price).toLocaleString()} UGX)` : name;
-        selectEl.appendChild(opt);
-
-        const mediaHtml = imgUrl && /^https?:\/\//i.test(imgUrl)
-          ? `<img class="cake-media" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(name)}" onerror="this.style.display='none'" />`
-          : '';
-
-        return `
-          <div class="cake-card">
-            <div>
-              ${mediaHtml}
-              <h3>${escapeHtml(name)}</h3>
-              ${price !== '' ? `<div class="cake-price">${escapeHtml(Number(price).toLocaleString())} UGX</div>` : ''}
-              ${desc ? `<p class="muted">${escapeHtml(desc)}</p>` : ''}
+          const card = document.createElement("div");
+          card.className = "cake-card";
+          card.style.animationDelay = `${idx * 0.08}s`;
+          card.innerHTML = `
+            <img src="${img}" alt="${name}" loading="lazy" />
+            <div class="cake-body">
+              <div class="cake-title">${name}</div>
+              ${price ? `<div class="cake-price">${price} UGX</div>` : ""}
+              <div class="cake-desc">${desc}</div>
+              <button type="button" class="btn-accent" onclick="selectCakeForOrder('${name.replace(/'/g, "\\'")}', '${price}')">
+                Order This Cake
+              </button>
             </div>
-            <button type="button" onclick="selectCakeByName('${safeNameAttr}')">Order This Cake</button>
-          </div>
-        `;
-      }).join('');
+          `;
+          grid.appendChild(card);
+        });
+      } catch (err) {
+        console.error(err);
+        document.getElementById("storeTitle").textContent = "Cake Order Portal";
+      }
     }
 
-    async function submitOrder(event) {
-      event.preventDefault();
-      const clientId = getClientId();
-      if (!clientId) {
-        setMsg('orderMsg', 'Client or license not found.', true);
-        return;
+    // Submit to Google Sheet + Open WhatsApp with formatted receipt
+    document.getElementById("cakeOrderForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById("formStatus");
+      const message = buildWhatsAppMessage();
+      const encodedMsg = encodeURIComponent(message);
+      const waUrl = `https://wa.me/${bakeryWhatsApp}?text=${encodedMsg}`;
+
+      statusEl.textContent = "Recording order and opening WhatsApp...";
+
+      // Fire-and-forget POST to log the order in the client's Google Sheet
+      try {
+        fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "placeOrder",
+            client: clientId,
+            customerName: fields.name.value.trim(),
+            phone: fields.phone.value.trim(),
+            cake: fields.cake.value,
+            preferredDate: fields.date.value,
+            details: fields.details.value.trim(),
+            theme: fields.theme.value.trim(),
+            fulfillment: getFulfillment(),
+            address: getFulfillment() === "Bakery Pickup" ? "Pickup" : fields.address.value.trim()
+          })
+        });
+      } catch (err) {
+        console.warn("Sheet logging warning:", err);
       }
 
-      setMsg('orderMsg', 'Submitting your order...', false);
-
-      const payload = {
-        action: 'createOrder',
-        client: clientId,
-        client_id: clientId,
-        customer_name: document.getElementById('customerName').value.trim(),
-        phone: document.getElementById('customerPhone').value.trim(),
-        cake_name: document.getElementById('cakeSelect').value.trim(),
-        delivery_date: document.getElementById('deliveryDate').value.trim(),
-        notes: document.getElementById('orderNotes').value.trim()
-      };
-
-      const data = await apiGet(payload);
-      if (!data || !data.ok) {
-        setMsg('orderMsg', (data && data.error) || 'Could not submit order.', true);
-        return;
-      }
-
-      setMsg('orderMsg', 'Order submitted successfully! Reference: ' + (data.order_id || ''), false);
-      document.getElementById('orderForm').reset();
-    }
+      window.open(waUrl, "_blank");
+      statusEl.textContent = "Order formatted! Complete sending in WhatsApp.";
+    });
 
     loadStorefront();
   </script>
