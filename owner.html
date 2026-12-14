@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Owner Portal — Bakery Management</title>
+  <title>Owner Portal — Bakery & Cake Management</title>
   <style>
     :root {
       --bg-dark: #0b0e17;
@@ -39,18 +39,19 @@
       content: "";
       position: fixed;
       inset: -20%;
-      background: radial-gradient(circle at 18% 20%, rgba(255, 46, 99, 0.14), transparent 45%),
-                  radial-gradient(circle at 82% 80%, rgba(56, 189, 248, 0.10), transparent 45%);
+      background:
+        radial-gradient(circle at 18% 20%, rgba(255, 46, 99, 0.15), transparent 45%),
+        radial-gradient(circle at 82% 80%, rgba(56, 189, 248, 0.10), transparent 45%);
       z-index: -1;
       pointer-events: none;
     }
 
     .container {
-      max-width: 980px;
+      max-width: 1040px;
       margin: 0 auto;
     }
 
-    .header {
+    .top-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -59,32 +60,23 @@
       margin-bottom: 24px;
     }
 
-    .header h1 { font-size: 1.7rem; font-weight: 800; }
-    .header p { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
-
-    .detected-pill {
-      display: inline-block;
-      margin-top: 8px;
-      background: rgba(34, 197, 94, 0.12);
-      border: 1px solid rgba(34, 197, 94, 0.35);
-      color: #86efac;
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 999px;
+    .top-bar h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
     }
 
-    .btn-link {
-      background: var(--bg-card);
-      color: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 14px;
-      text-decoration: none;
-      font-size: 0.88rem;
-      font-weight: 600;
+    .top-bar p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
     }
-    .btn-link:hover { border-color: var(--accent); }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
 
     .card {
       background: var(--bg-card);
@@ -95,59 +87,137 @@
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
     }
 
-    .card-title { font-size: 1.12rem; font-weight: 700; margin-bottom: 14px; }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
       margin-bottom: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
     }
 
     label {
       display: block;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       font-weight: 600;
       color: #cbd5e1;
       margin-bottom: 6px;
     }
 
-    input, select, textarea {
+    input[type="text"],
+    input[type="password"],
+    input[type="tel"],
+    textarea {
       width: 100%;
       background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 11px 13px;
       color: var(--text-main);
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       outline: none;
+      transition: border-color 0.2s;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
 
     .btn-primary {
       background: var(--accent);
       color: #ffffff;
       border: none;
       border-radius: 10px;
-      padding: 11px 18px;
+      padding: 11px 16px;
       font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
     }
-    .btn-primary:hover { background: var(--accent-hover); }
 
-    .status { margin-top: 10px; font-size: 0.88rem; min-height: 20px; }
-    .ok { color: var(--success); }
-    .err { color: var(--danger); }
-    .muted { color: var(--text-muted); }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
 
-    #dashboard { display: none; }
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
 
-    .tabs {
+    .btn-secondary {
+      background: var(--bg-input);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.28);
+    }
+
+    .btn-edit {
+      background: rgba(96, 165, 250, 0.16);
+      color: #93c5fd;
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-right: 6px;
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      font-size: 0.9rem;
+      min-height: 20px;
+    }
+
+    .status-ok { color: var(--success); }
+    .status-err { color: var(--danger); }
+    .status-info { color: var(--text-muted); }
+
+    .tabs-bar {
       display: flex;
+      flex-wrap: wrap;
       gap: 10px;
       margin-bottom: 18px;
-      flex-wrap: wrap;
     }
 
     .tab-btn {
@@ -155,161 +225,219 @@
       color: var(--text-muted);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px 16px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
     }
+
     .tab-btn.active {
       background: var(--accent);
       color: #ffffff;
       border-color: var(--accent);
     }
 
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
+    .tab-panel {
+      display: none;
+    }
 
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    .tab-panel.active {
+      display: block;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
     th, td {
       text-align: left;
       padding: 10px 12px;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
     }
-    th { color: var(--text-muted); font-size: 0.78rem; text-transform: uppercase; }
+
+    th {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+
+    .thumb-img {
+      width: 56px;
+      height: 42px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: var(--bg-box);
+      display: block;
+    }
+
+    .hidden-section {
+      display: none;
+    }
+
+    @media (max-width: 680px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="header">
+    <div class="top-bar">
       <div>
-        <h1 id="ownerTitle">Owner Portal</h1>
-        <p id="clientBadge" class="muted">Detecting account credentials...</p>
-        <div id="detectedPill" class="detected-pill" style="display: none;"></div>
+        <h1 id="ownerHeading">Owner Portal</h1>
+        <p id="ownerSubheading">Manage bakery branding, cake catalog, and incoming orders</p>
       </div>
-      <a id="viewStoreLink" class="btn-link" href="#" target="_blank" rel="noopener noreferrer">Open Storefront</a>
+      <div class="top-actions">
+        <a id="openStoreBtn" class="btn-secondary" href="#" target="_blank" rel="noopener noreferrer">Open Storefront</a>
+        <button type="button" class="btn-secondary" id="logoutBtn" style="display: none;">Lock Session</button>
+      </div>
     </div>
 
-    <!-- PIN-Only Unlock Card (Client ID & License are auto-detected) -->
+    <!-- Auth / Unlock Card -->
     <div class="card" id="authCard">
-      <h2 class="card-title">Enter Owner PIN</h2>
-      <p class="muted" style="margin-bottom: 14px; font-size: 0.88rem;">
-        Account ID & license detected automatically. Enter your Owner PIN to continue.
-      </p>
-      <form id="pinForm">
-        <div class="grid-2">
+      <h2 class="card-title">Owner Access</h2>
+      <form id="authForm">
+        <div class="form-grid">
           <div>
-            <label for="ownerPin">Owner PIN *</label>
-            <input type="password" id="ownerPin" placeholder="Enter your Owner PIN" autocomplete="current-password" required autofocus />
+            <label for="authClientId">Client ID *</label>
+            <input type="text" id="authClientId" placeholder="e.g., mme-bakery-6131" required />
+          </div>
+          <div>
+            <label for="authAccessKey">License Key or Owner PIN *</label>
+            <input type="password" id="authAccessKey" placeholder="e.g., LIC-F061C4E0-FBE9 or PIN" required />
+          </div>
+          <div class="full-width">
+            <button type="submit" class="btn-primary" id="authBtn">Unlock Bakery Dashboard</button>
           </div>
         </div>
-        <button type="submit" class="btn-primary">Unlock Dashboard</button>
-        <div id="authStatus" class="status muted"></div>
+        <div id="authStatus" class="status-msg status-info"></div>
       </form>
     </div>
 
-    <!-- Authenticated Dashboard -->
-    <div id="dashboard">
-      <div class="tabs">
-        <button type="button" class="tab-btn active" data-tab="ordersTab">Orders</button>
-        <button type="button" class="tab-btn" data-tab="catalogTab">Catalog</button>
-        <button type="button" class="tab-btn" data-tab="settingsTab">Settings & PIN</button>
-      </div>
-
-      <!-- Orders Tab -->
-      <div class="card tab-panel active" id="ordersTab">
-        <h2 class="card-title">Customer Orders</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Order ID</th>
-                <th>Customer</th>
-                <th>Cake & Details</th>
-                <th>Date & Fulfillment</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="ordersBody">
-              <tr><td colspan="5" class="muted">No orders loaded yet.</td></tr>
-            </tbody>
-          </table>
-        </div>
+    <!-- Workspace -->
+    <div id="workspaceSection" class="hidden-section">
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" data-tab="catalogTab">Cake Catalog</button>
+        <button type="button" class="tab-btn" data-tab="ordersTab">Orders</button>
+        <button type="button" class="tab-btn" data-tab="settingsTab">Bakery Settings</button>
       </div>
 
       <!-- Catalog Tab -->
-      <div class="card tab-panel" id="catalogTab">
-        <h2 class="card-title">Add Cake to Catalog</h2>
-        <form id="addCakeForm" style="margin-bottom: 22px;">
-          <div class="grid-2">
-            <div>
-              <label for="cakeName">Cake Name *</label>
-              <input type="text" id="cakeName" placeholder="e.g., Red Velvet Deluxe" required />
+      <div id="catalogTab" class="tab-panel active">
+        <div class="card">
+          <h2 class="card-title" id="cakeFormTitle">Add New Cake</h2>
+          <form id="cakeForm">
+            <input type="hidden" id="cakeEditId" value="" />
+            <div class="form-grid">
+              <div>
+                <label for="cakeName">Cake Name *</label>
+                <input type="text" id="cakeName" placeholder="e.g., Red Velvet Classic" required />
+              </div>
+              <div>
+                <label for="cakePrice">Price *</label>
+                <input type="text" id="cakePrice" placeholder="e.g., UGX 85,000" required />
+              </div>
+              <div class="full-width">
+                <label for="cakeImage">Image URL (optional — fallback image used if blank)</label>
+                <input type="text" id="cakeImage" placeholder="https://..." />
+              </div>
+              <div class="full-width">
+                <label for="cakeDesc">Description</label>
+                <textarea id="cakeDesc" placeholder="Fluffy sponge with cream cheese frosting..."></textarea>
+              </div>
+              <div class="full-width" style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="submit" class="btn-primary" id="saveCakeBtn">Save Cake</button>
+                <button type="button" class="btn-secondary" id="cancelEditBtn" style="display: none;">Cancel Edit</button>
+              </div>
             </div>
-            <div>
-              <label for="cakePrice">Price (UGX) *</label>
-              <input type="number" id="cakePrice" placeholder="e.g., 150000" required />
-            </div>
-            <div>
-              <label for="cakeCategory">Category</label>
-              <input type="text" id="cakeCategory" placeholder="e.g., Birthday Cakes" />
-            </div>
-            <div>
-              <label for="cakeImage">Image URL</label>
-              <input type="url" id="cakeImage" placeholder="https://..." />
-            </div>
-          </div>
-          <div style="margin-bottom: 14px;">
-            <label for="cakeDesc">Description</label>
-            <textarea id="cakeDesc" rows="2" placeholder="Short description of flavors and size"></textarea>
-          </div>
-          <button type="submit" class="btn-primary">Save Cake to Sheet</button>
-          <div id="catalogStatus" class="status muted"></div>
-        </form>
+            <div id="cakeStatus" class="status-msg status-info"></div>
+          </form>
+        </div>
 
-        <h3 class="card-title">Current Catalog Items</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Price</th>
-                <th>Category</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody id="catalogBody">
-              <tr><td colspan="4" class="muted">No catalog items found.</td></tr>
-            </tbody>
-          </table>
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+            <h2 class="card-title" style="margin-bottom: 0;">Catalog Items</h2>
+            <button type="button" class="btn-secondary" id="refreshCatalogBtn">Refresh Catalog</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Photo</th>
+                  <th>Name</th>
+                  <th>Price</th>
+                  <th>Description</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="catalogTableBody">
+                <tr><td colspan="5" style="color: var(--text-muted);">No cakes loaded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      <!-- Settings & PIN Tab -->
-      <div class="card tab-panel" id="settingsTab">
-        <h2 class="card-title">Storefront Settings & PIN</h2>
-        <form id="settingsForm">
-          <div class="grid-2">
-            <div>
-              <label for="setBizName">Business Name</label>
-              <input type="text" id="setBizName" />
-            </div>
-            <div>
-              <label for="setTagline">Tagline</label>
-              <input type="text" id="setTagline" />
-            </div>
-            <div>
-              <label for="setWhatsapp">Bakery WhatsApp (digits only)</label>
-              <input type="tel" id="setWhatsapp" placeholder="e.g., 256746803012" />
-            </div>
-            <div>
-              <label for="setPin">Owner PIN</label>
-              <input type="text" id="setPin" />
-            </div>
+      <!-- Orders Tab -->
+      <div id="ordersTab" class="tab-panel">
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+            <h2 class="card-title" style="margin-bottom: 0;">Customer Orders</h2>
+            <button type="button" class="btn-secondary" id="refreshOrdersBtn">Refresh Orders</button>
           </div>
-          <button type="submit" class="btn-primary">Save Settings</button>
-          <div id="settingsStatus" class="status muted"></div>
-        </form>
+          <div id="ordersStatus" class="status-msg status-info" style="margin-top: 0; margin-bottom: 10px;"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Phone</th>
+                  <th>Cake & Size</th>
+                  <th>Fulfillment / Address</th>
+                  <th>Date & Notes</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody">
+                <tr><td colspan="5" style="color: var(--text-muted);">No orders loaded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Tab -->
+      <div id="settingsTab" class="tab-panel">
+        <div class="card">
+          <h2 class="card-title">Bakery Settings</h2>
+          <form id="settingsForm">
+            <div class="form-grid">
+              <div>
+                <label for="setBusinessName">Business Name *</label>
+                <input type="text" id="setBusinessName" required />
+              </div>
+              <div>
+                <label for="setWhatsapp">WhatsApp Number (digits with country code)</label>
+                <input type="tel" id="setWhatsapp" placeholder="e.g., 256746803012" />
+              </div>
+              <div class="full-width">
+                <label for="setTagline">Storefront Tagline</label>
+                <input type="text" id="setTagline" placeholder="Freshly baked to order" />
+              </div>
+              <div class="full-width">
+                <button type="submit" class="btn-primary" id="saveSettingsBtn">Save Settings</button>
+              </div>
+            </div>
+            <div id="settingsStatus" class="status-msg status-info"></div>
+          </form>
+        </div>
       </div>
     </div>
   </div>
@@ -318,228 +446,442 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbwCFSkZTrZM5-Oz8NMzVx4jyOPhNPUoXuvbypR0Mztfp6OoLr_RF39xZzx3O7Ax9Ho/exec";
     const GITHUB_BASE = "https://damycan.github.io/GNT-CAKE-BUSINES-MANAGEMENT";
 
-    const params = new URLSearchParams(window.location.search);
-    const urlClientId = (params.get("client") || params.get("client_id") || "").trim();
-    const urlLicenseKey = (params.get("license") || params.get("license_key") || "").trim();
+    let activeSession = {
+      clientId: "",
+      accessKey: "",
+      cakes: [],
+      orders: [],
+      settings: {}
+    };
 
-    // Persist detected client/license per browser session so reloads never re-prompt for ID/license
-    const SESSION_CLIENT_KEY = "gnt_owner_client_id";
-    const SESSION_LICENSE_KEY = "gnt_owner_license_key";
-
-    if (urlClientId) {
-      sessionStorage.setItem(SESSION_CLIENT_KEY, urlClientId);
-    }
-    if (urlLicenseKey) {
-      sessionStorage.setItem(SESSION_LICENSE_KEY, urlLicenseKey);
-    }
-
-    let clientId = urlClientId || sessionStorage.getItem(SESSION_CLIENT_KEY) || "";
-    let licenseKey = urlLicenseKey || sessionStorage.getItem(SESSION_LICENSE_KEY) || "";
-    let activePin = "";
-
-    function updateIdentityHeader(bizName) {
-      const badgeEl = document.getElementById("clientBadge");
-      const pillEl = document.getElementById("detectedPill");
-
-      if (bizName) {
-        document.getElementById("ownerTitle").textContent = `${bizName} — Owner Portal`;
+    function resolveInitialClientId() {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = (params.get("client") || params.get("client_id") || "").trim();
+      if (fromUrl) {
+        try {
+          sessionStorage.setItem("gnt_owner_client_id", fromUrl);
+        } catch (err) {
+          // Ignore storage error
+        }
+        return fromUrl;
       }
 
-      if (clientId || licenseKey) {
-        badgeEl.textContent = clientId ? `Client ID: ${clientId}` : "License detected";
-        const parts = [];
-        if (clientId) parts.push(`ID: ${clientId}`);
-        if (licenseKey) parts.push(`License: ${licenseKey}`);
-        pillEl.textContent = `Detected (${parts.join(" • ")})`;
-        pillEl.style.display = "inline-block";
+      try {
+        return (sessionStorage.getItem("gnt_owner_client_id") || "").trim();
+      } catch (err) {
+        return "";
+      }
+    }
+
+    function syncStoreLink(clientId) {
+      const linkEl = document.getElementById("openStoreBtn");
+      if (clientId) {
+        linkEl.href = GITHUB_BASE + "/index.html?client=" + encodeURIComponent(clientId);
       } else {
-        badgeEl.textContent = "No Client ID or License detected in link.";
+        linkEl.href = GITHUB_BASE + "/index.html";
       }
-
-      const storeQuery = clientId
-        ? `client=${encodeURIComponent(clientId)}`
-        : `license=${encodeURIComponent(licenseKey)}`;
-      document.getElementById("viewStoreLink").href = `${GITHUB_BASE}/index.html?${storeQuery}`;
     }
 
-    updateIdentityHeader("");
-
-    function authPayload(extra = {}) {
-      return Object.assign({
-        client: clientId,
-        client_id: clientId,
-        license: licenseKey,
-        license_key: licenseKey,
-        pin: activePin
-      }, extra);
+    function setMsg(id, text, type) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = "status-msg status-" + (type || "info");
     }
 
-    async function postApi(payload) {
+    function makeCakeFallback(label) {
+      const clean = String(label || "Cake").replace(/[<>&"]/g, "").slice(0, 20);
+      const svg =
+        '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="90" viewBox="0 0 120 90">' +
+        '<rect width="120" height="90" fill="#1b2234"/>' +
+        '<text x="60" y="50" text-anchor="middle" fill="#cbd5e1" font-family="Segoe UI, sans-serif" font-size="12" font-weight="700">' +
+        clean +
+        "</text></svg>";
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    async function callApi(payload) {
       const res = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
-      const text = await res.text();
-      try {
-        return JSON.parse(text);
-      } catch {
-        throw new Error("Invalid JSON response from Apps Script.");
+      const raw = await res.text();
+      if (!res.ok) {
+        throw new Error("HTTP " + res.status + ": " + raw.slice(0, 120));
       }
+      const parsed = JSON.parse(raw);
+      if (parsed.success === false || parsed.ok === false || parsed.error) {
+        throw new Error(parsed.error || parsed.message || "Backend request failed.");
+      }
+      return parsed.data || parsed;
     }
 
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.dataset.tab).classList.add("active");
-      });
-    });
+    function applyDashboardData(data) {
+      const settings = data.settings || {};
+      activeSession.settings = settings;
+      activeSession.cakes = data.catalog || data.cakes || data.items || [];
+      activeSession.orders = data.orders || [];
 
-    function renderOwnerDashboard(data) {
-      if (data.client_id) {
-        clientId = data.client_id;
-        sessionStorage.setItem(SESSION_CLIENT_KEY, clientId);
-      }
-      if (data.license_key) {
-        licenseKey = data.license_key;
-        sessionStorage.setItem(SESSION_LICENSE_KEY, licenseKey);
-      }
-      updateIdentityHeader(data.business_name || clientId);
+      const bName = settings.businessName || settings.business_name || data.businessName || activeSession.clientId;
+      document.getElementById("ownerHeading").textContent = bName + " — Owner Portal";
+      document.getElementById("ownerSubheading").textContent = "Client ID: " + activeSession.clientId;
 
-      document.getElementById("authCard").style.display = "none";
-      document.getElementById("dashboard").style.display = "block";
+      document.getElementById("setBusinessName").value = bName;
+      document.getElementById("setWhatsapp").value = settings.whatsapp || settings.phone || "";
+      document.getElementById("setTagline").value = settings.tagline || "";
 
-      const orders = data.orders || [];
-      const ordersBody = document.getElementById("ordersBody");
-      if (!orders.length) {
-        ordersBody.innerHTML = `<tr><td colspan="5" class="muted">No orders placed yet.</td></tr>`;
-      } else {
-        ordersBody.innerHTML = orders.map(o => `
-          <tr>
-            <td>${escapeHtml(o.order_id || "—")}</td>
-            <td>${escapeHtml(o.customer_name || "")}<br><span class="muted">${escapeHtml(o.phone || "")}</span></td>
-            <td>${escapeHtml(o.cake_name || "")}<br><span class="muted">${escapeHtml(o.details || "")}</span></td>
-            <td>${escapeHtml(o.delivery_date || "")}<br><span class="muted">${escapeHtml(o.fulfillment || "")} (${escapeHtml(o.delivery_address || "")})</span></td>
-            <td>${escapeHtml(o.status || "Pending")}</td>
-          </tr>
-        `).join("");
-      }
-
-      const catalog = data.catalog || [];
-      const catalogBody = document.getElementById("catalogBody");
-      if (!catalog.length) {
-        catalogBody.innerHTML = `<tr><td colspan="4" class="muted">No catalog cakes yet.</td></tr>`;
-      } else {
-        catalogBody.innerHTML = catalog.map(c => `
-          <tr>
-            <td>${escapeHtml(c.name || "")}</td>
-            <td>${escapeHtml(c.price || "")}</td>
-            <td>${escapeHtml(c.category || "")}</td>
-            <td>${escapeHtml(c.description || "")}</td>
-          </tr>
-        `).join("");
-      }
-
-      if (Array.isArray(data.settings) && data.settings.length >= 2) {
-        const headers = data.settings[0].map(h => String(h || "").trim().toLowerCase());
-        const row = data.settings[1];
-        const getVal = (col) => headers.indexOf(col) !== -1 ? (row[headers.indexOf(col)] || "") : "";
-        document.getElementById("setBizName").value = getVal("business_name") || data.business_name || "";
-        document.getElementById("setTagline").value = getVal("tagline");
-        document.getElementById("setWhatsapp").value = getVal("whatsapp");
-        document.getElementById("setPin").value = getVal("owner_pin") || activePin;
-      }
+      renderCatalogTable(activeSession.cakes);
+      renderOrdersTable(activeSession.orders);
     }
 
-    document.getElementById("pinForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const statusEl = document.getElementById("authStatus");
-      const pin = document.getElementById("ownerPin").value.trim();
+    function renderCatalogTable(cakes) {
+      const tbody = document.getElementById("catalogTableBody");
+      tbody.innerHTML = "";
 
-      if (!clientId && !licenseKey) {
-        statusEl.className = "status err";
-        statusEl.textContent = "No Client ID or license detected in the URL. Open your Owner Link from Admin.";
+      if (!Array.isArray(cakes) || cakes.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 5;
+        td.style.color = "var(--text-muted)";
+        td.textContent = "No cakes in catalog yet. Add your first cake above.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
         return;
       }
 
-      statusEl.className = "status muted";
-      statusEl.textContent = "Verifying PIN...";
+      cakes.forEach(function(cake, idx) {
+        const id = cake.id || cake.cakeId || cake.rowId || String(idx);
+        const name = cake.name || cake.title || "Untitled Cake";
+        const price = cake.price || "";
+        const desc = cake.description || cake.desc || "";
+        const imgUrl = String(cake.image || cake.imageUrl || cake.img || "").trim();
+        const fallback = makeCakeFallback(name);
 
-      try {
-        activePin = pin;
-        const res = await postApi(authPayload({ action: "getOwnerData" }));
-        if (!res.ok) {
-          activePin = "";
-          throw new Error(res.error || "Incorrect PIN.");
-        }
-        renderOwnerDashboard(res);
-      } catch (err) {
-        statusEl.className = "status err";
-        statusEl.textContent = err.message;
-      }
-    });
+        const tr = document.createElement("tr");
 
-    document.getElementById("addCakeForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const statusEl = document.getElementById("catalogStatus");
-      statusEl.className = "status muted";
-      statusEl.textContent = "Saving cake item...";
+        const tdImg = document.createElement("td");
+        const img = document.createElement("img");
+        img.className = "thumb-img";
+        img.alt = name;
+        img.src = imgUrl || fallback;
+        img.onerror = function() {
+          img.onerror = null;
+          img.src = fallback;
+        };
+        tdImg.appendChild(img);
 
-      try {
-        const res = await postApi(authPayload({
-          action: "addCatalogItem",
-          name: document.getElementById("cakeName").value.trim(),
-          price: document.getElementById("cakePrice").value.trim(),
-          category: document.getElementById("cakeCategory").value.trim(),
-          image: document.getElementById("cakeImage").value.trim(),
-          description: document.getElementById("cakeDesc").value.trim()
-        }));
-        if (!res.ok) throw new Error(res.error || "Could not add cake item.");
-        statusEl.className = "status ok";
-        statusEl.textContent = "Cake added! Refreshing dashboard...";
-        const refreshed = await postApi(authPayload({ action: "getOwnerData" }));
-        if (refreshed.ok) renderOwnerDashboard(refreshed);
-        e.target.reset();
-      } catch (err) {
-        statusEl.className = "status err";
-        statusEl.textContent = err.message;
-      }
-    });
+        const tdName = document.createElement("td");
+        tdName.textContent = name;
 
-    document.getElementById("settingsForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const statusEl = document.getElementById("settingsStatus");
-      statusEl.className = "status muted";
-      statusEl.textContent = "Saving settings...";
+        const tdPrice = document.createElement("td");
+        tdPrice.textContent = price;
 
-      try {
-        const newPin = document.getElementById("setPin").value.trim() || activePin;
-        const res = await postApi(authPayload({
-          action: "updateSettings",
-          business_name: document.getElementById("setBizName").value.trim(),
-          tagline: document.getElementById("setTagline").value.trim(),
-          whatsapp: document.getElementById("setWhatsapp").value.trim().replace(/[^0-9]/g, ""),
-          new_pin: newPin
-        }));
-        if (!res.ok) throw new Error(res.error || "Could not update settings.");
-        activePin = newPin;
-        statusEl.className = "status ok";
-        statusEl.textContent = "Settings saved.";
-      } catch (err) {
-        statusEl.className = "status err";
-        statusEl.textContent = err.message;
-      }
-    });
+        const tdDesc = document.createElement("td");
+        tdDesc.textContent = desc;
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """);
+        const tdAct = document.createElement("td");
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "btn-edit";
+        editBtn.textContent = "Edit";
+        editBtn.addEventListener("click", function() {
+          startEditCake({ id: id, name: name, price: price, description: desc, image: imgUrl });
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-danger";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", function() {
+          deleteCakeItem(id, name);
+        });
+
+        tdAct.appendChild(editBtn);
+        tdAct.appendChild(delBtn);
+
+        tr.appendChild(tdImg);
+        tr.appendChild(tdName);
+        tr.appendChild(tdPrice);
+        tr.appendChild(tdDesc);
+        tr.appendChild(tdAct);
+        tbody.appendChild(tr);
+      });
     }
+
+    function renderOrdersTable(orders) {
+      const tbody = document.getElementById("ordersTableBody");
+      const statusEl = document.getElementById("ordersStatus");
+      tbody.innerHTML = "";
+
+      if (!Array.isArray(orders) || orders.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 5;
+        td.style.color = "var(--text-muted)";
+        td.textContent = "No orders recorded yet.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        statusEl.textContent = "0 order(s).";
+        return;
+      }
+
+      statusEl.textContent = "Showing " + orders.length + " order(s).";
+
+      orders.forEach(function(ord) {
+        const tr = document.createElement("tr");
+
+        const tdCust = document.createElement("td");
+        tdCust.textContent = ord.customerName || ord.customer_name || ord.name || "Customer";
+
+        const tdPhone = document.createElement("td");
+        tdPhone.textContent = ord.customerPhone || ord.customer_phone || ord.phone || "";
+
+        const tdCake = document.createElement("td");
+        const cakeName = ord.cake || ord.cakeName || "";
+        const sizeFlv = ord.sizeFlavor || ord.size_flavor || "";
+        tdCake.textContent = sizeFlv ? (cakeName + " — " + sizeFlv) : cakeName;
+
+        const tdFul = document.createElement("td");
+        const ful = ord.fulfillment || "";
+        const addr = ord.deliveryAddress || ord.delivery_address || "";
+        tdFul.textContent = addr ? (ful + ": " + addr) : ful;
+
+        const tdDate = document.createElement("td");
+        const dt = ord.preferredDate || ord.preferred_date || "";
+        const notes = ord.notes || "";
+        tdDate.textContent = notes ? (dt + " (" + notes + ")") : dt;
+
+        tr.appendChild(tdCust);
+        tr.appendChild(tdPhone);
+        tr.appendChild(tdCake);
+        tr.appendChild(tdFul);
+        tr.appendChild(tdDate);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function startEditCake(cake) {
+      document.getElementById("cakeEditId").value = cake.id || "";
+      document.getElementById("cakeName").value = cake.name || "";
+      document.getElementById("cakePrice").value = cake.price || "";
+      document.getElementById("cakeImage").value = cake.image || "";
+      document.getElementById("cakeDesc").value = cake.description || "";
+      document.getElementById("cakeFormTitle").textContent = "Edit Cake";
+      document.getElementById("saveCakeBtn").textContent = "Update Cake";
+      document.getElementById("cancelEditBtn").style.display = "inline-flex";
+    }
+
+    function resetCakeForm() {
+      document.getElementById("cakeEditId").value = "";
+      document.getElementById("cakeForm").reset();
+      document.getElementById("cakeFormTitle").textContent = "Add New Cake";
+      document.getElementById("saveCakeBtn").textContent = "Save Cake";
+      document.getElementById("cancelEditBtn").style.display = "none";
+    }
+
+    async function refreshOwnerData() {
+      if (!activeSession.clientId || !activeSession.accessKey) return;
+      const data = await callApi({
+        action: "ownerLogin",
+        clientId: activeSession.clientId,
+        client_id: activeSession.clientId,
+        licenseKey: activeSession.accessKey,
+        pin: activeSession.accessKey
+      });
+      applyDashboardData(data);
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const cid = document.getElementById("authClientId").value.trim();
+      const key = document.getElementById("authAccessKey").value.trim();
+      const btn = document.getElementById("authBtn");
+
+      if (!cid || !key) {
+        setMsg("authStatus", "Enter both Client ID and License Key / PIN.", "err");
+        return;
+      }
+
+      btn.disabled = true;
+      setMsg("authStatus", "Verifying credentials and loading bakery data...", "info");
+
+      try {
+        const data = await callApi({
+          action: "ownerLogin",
+          clientId: cid,
+          client_id: cid,
+          licenseKey: key,
+          pin: key
+        });
+
+        activeSession.clientId = cid;
+        activeSession.accessKey = key;
+
+        try {
+          sessionStorage.setItem("gnt_owner_client_id", cid);
+          sessionStorage.setItem("gnt_owner_access_key", key);
+        } catch (err) {
+          // Ignore storage error
+        }
+
+        syncStoreLink(cid);
+        applyDashboardData(data);
+
+        document.getElementById("authCard").classList.add("hidden-section");
+        document.getElementById("workspaceSection").classList.remove("hidden-section");
+        document.getElementById("logoutBtn").style.display = "inline-flex";
+        setMsg("authStatus", "", "info");
+      } catch (err) {
+        console.error("Owner login error:", err);
+        setMsg("authStatus", "Access error: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleCakeSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById("saveCakeBtn");
+      const editId = document.getElementById("cakeEditId").value.trim();
+      const payload = {
+        action: editId ? "updateCake" : "addCake",
+        id: editId,
+        cakeId: editId,
+        clientId: activeSession.clientId,
+        client_id: activeSession.clientId,
+        licenseKey: activeSession.accessKey,
+        name: document.getElementById("cakeName").value.trim(),
+        price: document.getElementById("cakePrice").value.trim(),
+        image: document.getElementById("cakeImage").value.trim(),
+        description: document.getElementById("cakeDesc").value.trim()
+      };
+
+      btn.disabled = true;
+      setMsg("cakeStatus", editId ? "Updating cake..." : "Saving cake...", "info");
+
+      try {
+        await callApi(payload);
+        resetCakeForm();
+        await refreshOwnerData();
+        setMsg("cakeStatus", "Catalog updated successfully.", "ok");
+      } catch (err) {
+        console.error("Save cake error:", err);
+        setMsg("cakeStatus", "Error: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteCakeItem(id, name) {
+      if (!window.confirm('Delete "' + name + '" from catalog?')) return;
+      setMsg("cakeStatus", "Deleting cake...", "info");
+      try {
+        await callApi({
+          action: "deleteCake",
+          id: id,
+          cakeId: id,
+          clientId: activeSession.clientId,
+          client_id: activeSession.clientId,
+          licenseKey: activeSession.accessKey
+        });
+        await refreshOwnerData();
+        setMsg("cakeStatus", "Cake deleted.", "ok");
+      } catch (err) {
+        console.error("Delete cake error:", err);
+        setMsg("cakeStatus", "Error: " + err.message, "err");
+      }
+    }
+
+    async function handleSettingsSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById("saveSettingsBtn");
+      const bName = document.getElementById("setBusinessName").value.trim();
+      const whatsapp = document.getElementById("setWhatsapp").value.trim().replace(/[^0-9]/g, "");
+      const tagline = document.getElementById("setTagline").value.trim();
+
+      btn.disabled = true;
+      setMsg("settingsStatus", "Saving bakery settings...", "info");
+
+      try {
+        await callApi({
+          action: "updateSettings",
+          clientId: activeSession.clientId,
+          client_id: activeSession.clientId,
+          licenseKey: activeSession.accessKey,
+          businessName: bName,
+          whatsapp: whatsapp,
+          tagline: tagline
+        });
+        await refreshOwnerData();
+        setMsg("settingsStatus", "Settings saved.", "ok");
+      } catch (err) {
+        console.error("Save settings error:", err);
+        setMsg("settingsStatus", "Error: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(function(btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-tab") === tabId);
+      });
+      document.querySelectorAll(".tab-panel").forEach(function(panel) {
+        panel.classList.toggle("active", panel.id === tabId);
+      });
+    }
+
+    function lockSession() {
+      activeSession = { clientId: "", accessKey: "", cakes: [], orders: [], settings: {} };
+      try {
+        sessionStorage.removeItem("gnt_owner_access_key");
+      } catch (err) {
+        // Ignore storage error
+      }
+      document.getElementById("workspaceSection").classList.add("hidden-section");
+      document.getElementById("authCard").classList.remove("hidden-section");
+      document.getElementById("logoutBtn").style.display = "none";
+      document.getElementById("authAccessKey").value = "";
+      setMsg("authStatus", "Session locked.", "info");
+    }
+
+    document.getElementById("authForm").addEventListener("submit", handleAuthSubmit);
+    document.getElementById("cakeForm").addEventListener("submit", handleCakeSubmit);
+    document.getElementById("cancelEditBtn").addEventListener("click", resetCakeForm);
+    document.getElementById("settingsForm").addEventListener("submit", handleSettingsSubmit);
+    document.getElementById("logoutBtn").addEventListener("click", lockSession);
+
+    document.getElementById("refreshCatalogBtn").addEventListener("click", async function() {
+      setMsg("cakeStatus", "Refreshing catalog...", "info");
+      try {
+        await refreshOwnerData();
+        setMsg("cakeStatus", "Catalog refreshed.", "ok");
+      } catch (err) {
+        setMsg("cakeStatus", "Error: " + err.message, "err");
+      }
+    });
+
+    document.getElementById("refreshOrdersBtn").addEventListener("click", async function() {
+      setMsg("ordersStatus", "Refreshing orders...", "info");
+      try {
+        await refreshOwnerData();
+      } catch (err) {
+        setMsg("ordersStatus", "Error: " + err.message, "err");
+      }
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        switchTab(btn.getAttribute("data-tab"));
+      });
+    });
+
+    const initialClient = resolveInitialClientId();
+    if (initialClient) {
+      document.getElementById("authClientId").value = initialClient;
+    }
+    syncStoreLink(initialClient);
   </script>
 </body>
 </html>
