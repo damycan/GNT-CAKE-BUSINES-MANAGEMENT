@@ -39,8 +39,9 @@
       content: "";
       position: fixed;
       inset: -20%;
-      background: radial-gradient(circle at 18% 20%, rgba(255, 46, 99, 0.14), transparent 45%),
-                  radial-gradient(circle at 82% 80%, rgba(56, 189, 248, 0.10), transparent 45%);
+      background:
+        radial-gradient(circle at 18% 20%, rgba(255, 46, 99, 0.14), transparent 45%),
+        radial-gradient(circle at 82% 80%, rgba(56, 189, 248, 0.10), transparent 45%);
       z-index: -1;
       pointer-events: none;
     }
@@ -343,16 +344,6 @@
       };
     }
 
-    function slugifyClientId(businessName) {
-      const base = String(businessName || "client")
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-      const suffix = Math.floor(1000 + Math.random() * 9000);
-      return `${base || "bakery"}-${suffix}`;
-    }
-
     async function safeApiRequest(url, options = {}) {
       const response = await fetch(url, options);
       const rawText = await response.text();
@@ -373,16 +364,21 @@
       el.className = `status-banner status-${type}`;
     }
 
-    function renderCreatedClient(payload, fallbackBusiness, fallbackWhatsapp) {
+    function renderCreatedClient(payload, fallbackBusiness) {
       const data = payload.data || payload;
-      const clientId = data.clientId || data.client_id || slugifyClientId(fallbackBusiness);
+      const clientId = data.clientId || data.client_id || "";
       const business = data.businessName || data.business_name || fallbackBusiness;
-      const licenseKey = data.licenseKey || data.license_key || "PRO-ACTIVE";
+      const licenseKey = data.licenseKey || data.license_key || "";
+
+      if (!clientId) {
+        throw new Error("Backend did not return a Client ID. Ensure Code.gs is redeployed with registerClient.");
+      }
+
       const links = buildPortalLinks(clientId);
 
       document.getElementById("resBusiness").textContent = business;
       document.getElementById("resClientId").textContent = clientId;
-      document.getElementById("resLicenseKey").textContent = licenseKey;
+      document.getElementById("resLicenseKey").textContent = licenseKey || "—";
 
       const ownerEl = document.getElementById("resOwnerLink");
       ownerEl.href = links.ownerLink;
@@ -424,12 +420,12 @@
           })
         });
 
-        if (result.success === false || result.error) {
+        if (result.success === false || result.ok === false || result.error) {
           throw new Error(result.error || result.message || "Failed to register client.");
         }
 
-        renderCreatedClient(result, businessName, ownerWhatsapp);
-        setBanner(statusEl, "Client created successfully with GitHub Pages links.", "ok");
+        renderCreatedClient(result, businessName);
+        setBanner(statusEl, "Client sheet and license created successfully.", "ok");
         loadClients();
       } catch (err) {
         console.error("Registration error:", err);
@@ -482,13 +478,6 @@
       }
     }
 
-   } catch (err) {
-        console.error("Load clients error:", err);
-        tbody.innerHTML = `<tr><td colspan="4" style="color: var(--danger);">Could not load client list.</td></tr>`;
-        setBanner(statusEl, `Error: ${err.message}`, "err");
-      }
-    }
-
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, "&")
@@ -508,6 +497,7 @@
       if (!el || !el.href) return;
       navigator.clipboard?.writeText(el.href);
     }
+
     loadClients();
   </script>
 </body>
