@@ -482,6 +482,13 @@
       }
     }
 
+   } catch (err) {
+        console.error("Load clients error:", err);
+        tbody.innerHTML = `<tr><td colspan="4" style="color: var(--danger);">Could not load client list.</td></tr>`;
+        setBanner(statusEl, `Error: ${err.message}`, "err");
+      }
+    }
+
     function escapeHtml(str) {
       return String(str)
         .replace(/&/g, "&")
@@ -491,15 +498,16 @@
     }
 
     function copyText(elementId) {
-      const text = document.getElementById(elementId).textContent;
-      navigator.clipboard?.writeText(text);
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      navigator.clipboard?.writeText(el.textContent || "");
     }
 
     function copyHref(anchorId) {
-      const href = document.getElementById(anchorId).href;
-      navigator.clipboard?.writeText(href);
+      const el = document.getElementById(anchorId);
+      if (!el || !el.href) return;
+      navigator.clipboard?.writeText(el.href);
     }
-
     loadClients();
   </script>
 </body>
