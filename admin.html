@@ -287,21 +287,21 @@
         <div class="result-row"><strong>Business:</strong> <span id="resBusiness"></span></div>
         <div class="result-row">
           <strong>Client ID:</strong> <span id="resClientId"></span>
-          <button type="button" class="btn-copy" onclick="copyText('resClientId')">Copy</button>
+          <button type="button" class="btn-copy" id="copyClientIdBtn">Copy</button>
         </div>
         <div class="result-row">
           <strong>License Key:</strong> <span id="resLicenseKey"></span>
-          <button type="button" class="btn-copy" onclick="copyText('resLicenseKey')">Copy</button>
+          <button type="button" class="btn-copy" id="copyLicenseKeyBtn">Copy</button>
         </div>
         <div class="result-row">
           <strong>Owner Link:</strong>
           <a id="resOwnerLink" class="link-anchor" href="#" target="_blank" rel="noopener noreferrer"></a>
-          <button type="button" class="btn-copy" onclick="copyHref('resOwnerLink')">Copy</button>
+          <button type="button" class="btn-copy" id="copyOwnerLinkBtn">Copy</button>
         </div>
         <div class="result-row">
           <strong>Store Link:</strong>
           <a id="resStoreLink" class="link-anchor" href="#" target="_blank" rel="noopener noreferrer"></a>
-          <button type="button" class="btn-copy" onclick="copyHref('resStoreLink')">Copy</button>
+          <button type="button" class="btn-copy" id="copyStoreLinkBtn">Copy</button>
         </div>
       </div>
     </div>
@@ -309,7 +309,7 @@
     <div class="card">
       <div class="list-header">
         <h2 class="card-title">Registered Clients</h2>
-        <button type="button" class="btn-secondary" id="refreshBtn" onclick="loadClients()">Refresh List</button>
+        <button type="button" class="btn-secondary" id="refreshBtn">Refresh List</button>
       </div>
       <div id="clientsStatus" class="status-banner status-info" style="margin-top: 0; margin-bottom: 10px;"></div>
       <div class="table-wrap">
@@ -324,7 +324,7 @@
           </thead>
           <tbody id="clientsBody">
             <tr>
-              <td colspan="4" style="color: var(--text-muted);">Click "Refresh List" to load registered clients.</td>
+              <td colspan="4" style="color: var(--text-muted);">Loading registered clients...</td>
             </tr>
           </tbody>
         </table>
@@ -339,33 +339,34 @@
     function buildPortalLinks(clientId) {
       const encoded = encodeURIComponent(String(clientId || "").trim());
       return {
-        ownerLink: `${GITHUB_BASE}/owner.html?client=${encoded}`,
-        storeLink: `${GITHUB_BASE}/index.html?client=${encoded}`
+        ownerLink: GITHUB_BASE + "/owner.html?client=" + encoded,
+        storeLink: GITHUB_BASE + "/index.html?client=" + encoded
       };
     }
 
-    async function safeApiRequest(url, options = {}) {
-      const response = await fetch(url, options);
+    async function safeApiRequest(url, options) {
+      const response = await fetch(url, options || {});
       const rawText = await response.text();
 
       if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${rawText.slice(0, 140)}`);
+        throw new Error("HTTP " + response.status + ": " + rawText.slice(0, 140));
       }
 
       try {
         return JSON.parse(rawText);
       } catch (err) {
-        throw new Error("Backend did not return valid JSON. Check Code.gs ContentService output & Web App deployment.");
+        throw new Error("Backend did not return valid JSON. Check Code.gs ContentService output and Web App deployment.");
       }
     }
 
-    function setBanner(el, message, type = "info") {
+    function setBanner(el, message, type) {
+      if (!el) return;
       el.textContent = message;
-      el.className = `status-banner status-${type}`;
+      el.className = "status-banner status-" + (type || "info");
     }
 
     function renderCreatedClient(payload, fallbackBusiness) {
-      const data = payload.data || payload;
+      const data = (payload && payload.data) ? payload.data : (payload || {});
       const clientId = data.clientId || data.client_id || "";
       const business = data.businessName || data.business_name || fallbackBusiness;
       const licenseKey = data.licenseKey || data.license_key || "";
@@ -391,7 +392,7 @@
       document.getElementById("resultBox").style.display = "block";
     }
 
-    document.getElementById("registerClientForm").addEventListener("submit", async (e) => {
+    async function handleRegisterSubmit(e) {
       e.preventDefault();
       const statusEl = document.getElementById("formStatus");
       const createBtn = document.getElementById("createBtn");
@@ -429,11 +430,11 @@
         loadClients();
       } catch (err) {
         console.error("Registration error:", err);
-        setBanner(statusEl, `Error: ${err.message}`, "err");
+        setBanner(statusEl, "Error: " + err.message, "err");
       } finally {
         createBtn.disabled = false;
       }
-    });
+    }
 
     async function loadClients() {
       const tbody = document.getElementById("clientsBody");
@@ -441,62 +442,107 @@
       setBanner(statusEl, "Loading registered clients...", "info");
 
       try {
-        const data = await safeApiRequest(`${API_URL}?action=getClients`);
+        const data = await safeApiRequest(API_URL + "?action=getClients");
         const clients = Array.isArray(data) ? data : (data.clients || data.data || []);
 
+        tbody.innerHTML = "";
+
         if (!clients.length) {
-          tbody.innerHTML = `<tr><td colspan="4" style="color: var(--text-muted);">No clients found in registry yet.</td></tr>`;
+          const emptyRow = document.createElement("tr");
+          const emptyCell = document.createElement("td");
+          emptyCell.colSpan = 4;
+          emptyCell.style.color = "var(--text-muted)";
+          emptyCell.textContent = "No clients found in registry yet.";
+          emptyRow.appendChild(emptyCell);
+          tbody.appendChild(emptyRow);
           setBanner(statusEl, "0 clients loaded.", "info");
           return;
         }
 
-        tbody.innerHTML = "";
-        clients.forEach((client) => {
+        clients.forEach(function(client) {
           const cid = client.clientId || client.client_id || "";
           const bname = client.businessName || client.business_name || "Unnamed Bakery";
           const lkey = client.licenseKey || client.license_key || "—";
           const links = buildPortalLinks(cid);
 
           const tr = document.createElement("tr");
-          tr.innerHTML = `
-            <td>${escapeHtml(cid)}</td>
-            <td>${escapeHtml(bname)}</td>
-            <td>${escapeHtml(lkey)}</td>
-            <td>
-              <a class="mini-link" href="${links.ownerLink}" target="_blank" rel="noopener noreferrer">Owner</a>
-              <a class="mini-link" href="${links.storeLink}" target="_blank" rel="noopener noreferrer">Store</a>
-            </td>
-          `;
+
+          const tdId = document.createElement("td");
+          tdId.textContent = cid;
+
+          const tdName = document.createElement("td");
+          tdName.textContent = bname;
+
+          const tdKey = document.createElement("td");
+          tdKey.textContent = lkey;
+
+          const tdPortals = document.createElement("td");
+
+          const ownerLink = document.createElement("a");
+          ownerLink.className = "mini-link";
+          ownerLink.href = links.ownerLink;
+          ownerLink.target = "_blank";
+          ownerLink.rel = "noopener noreferrer";
+          ownerLink.textContent = "Owner";
+
+          const storeLink = document.createElement("a");
+          storeLink.className = "mini-link";
+          storeLink.href = links.storeLink;
+          storeLink.target = "_blank";
+          storeLink.rel = "noopener noreferrer";
+          storeLink.textContent = "Store";
+
+          tdPortals.appendChild(ownerLink);
+          tdPortals.appendChild(storeLink);
+
+          tr.appendChild(tdId);
+          tr.appendChild(tdName);
+          tr.appendChild(tdKey);
+          tr.appendChild(tdPortals);
           tbody.appendChild(tr);
         });
 
-        setBanner(statusEl, `Loaded ${clients.length} client(s).`, "ok");
+        setBanner(statusEl, "Loaded " + clients.length + " client(s).", "ok");
       } catch (err) {
         console.error("Load clients error:", err);
-        tbody.innerHTML = `<tr><td colspan="4" style="color: var(--danger);">Could not load client list.</td></tr>`;
-        setBanner(statusEl, `Error: ${err.message}`, "err");
+        tbody.innerHTML = "";
+        const errRow = document.createElement("tr");
+        const errCell = document.createElement("td");
+        errCell.colSpan = 4;
+        errCell.style.color = "var(--danger)";
+        errCell.textContent = "Could not load client list.";
+        errRow.appendChild(errCell);
+        tbody.appendChild(errRow);
+        setBanner(statusEl, "Error: " + err.message, "err");
       }
     }
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&")
-        .replace(/</g, "<")
-        .replace(/>/g, ">")
-        .replace(/"/g, """);
-    }
-
-    function copyText(elementId) {
+    function copyElementText(elementId) {
       const el = document.getElementById(elementId);
-      if (!el) return;
-      navigator.clipboard?.writeText(el.textContent || "");
+      if (!el || !navigator.clipboard) return;
+      navigator.clipboard.writeText(el.textContent || "");
     }
 
-    function copyHref(anchorId) {
+    function copyElementHref(anchorId) {
       const el = document.getElementById(anchorId);
-      if (!el || !el.href) return;
-      navigator.clipboard?.writeText(el.href);
+      if (!el || !el.href || !navigator.clipboard) return;
+      navigator.clipboard.writeText(el.href);
     }
+
+    document.getElementById("registerClientForm").addEventListener("submit", handleRegisterSubmit);
+    document.getElementById("refreshBtn").addEventListener("click", loadClients);
+    document.getElementById("copyClientIdBtn").addEventListener("click", function() {
+      copyElementText("resClientId");
+    });
+    document.getElementById("copyLicenseKeyBtn").addEventListener("click", function() {
+      copyElementText("resLicenseKey");
+    });
+    document.getElementById("copyOwnerLinkBtn").addEventListener("click", function() {
+      copyElementHref("resOwnerLink");
+    });
+    document.getElementById("copyStoreLinkBtn").addEventListener("click", function() {
+      copyElementHref("resStoreLink");
+    });
 
     loadClients();
   </script>
