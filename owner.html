@@ -687,7 +687,10 @@
         clientId: activeSession.clientId,
         client_id: activeSession.clientId,
         licenseKey: activeSession.accessKey,
-        pin: activeSession.accessKey
+        license_key: activeSession.accessKey,
+        pin: activeSession.accessKey,
+        ownerPin: activeSession.accessKey,
+        accessKey: activeSession.accessKey
       });
       applyDashboardData(data);
     }
@@ -712,7 +715,10 @@
           clientId: cid,
           client_id: cid,
           licenseKey: key,
-          pin: key
+          license_key: key,
+          pin: key,
+          ownerPin: key,
+          accessKey: key
         });
 
         activeSession.clientId = cid;
