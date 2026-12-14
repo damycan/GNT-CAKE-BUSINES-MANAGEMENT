@@ -92,6 +92,7 @@
       margin-top: 10px;
       font-size: 0.92rem;
       min-height: 1.3em;
+      word-break: break-word;
     }
 
     .msg.err {
@@ -133,11 +134,11 @@
       <div class="grid">
         <div>
           <label for="ownerClientId">Client ID</label>
-          <input id="ownerClientId" type="text" placeholder="genesis-cakes-up-bakery-7962" />
+          <input id="ownerClientId" type="text" placeholder="mme-bakery-6194" />
         </div>
         <div>
           <label for="ownerLicenseKey">License Key</label>
-          <input id="ownerLicenseKey" type="text" placeholder="LIC-8FEE5C6F-67E7" />
+          <input id="ownerLicenseKey" type="text" placeholder="LIC-ED60B986-F67D" />
         </div>
         <div>
           <label for="ownerPin">Owner PIN</label>
@@ -248,14 +249,14 @@
   </div>
 
   <script>
-    const API_URL ="https://script.google.com/macros/s/AKfycbz3jSC888Xz5JPLTMkR788zPUtclb7iOkQYaZqoC95leU1hZ3_SFQEPNVP_bteUIpx8/exec";
+    const API_URL = 'https://script.google.com/macros/s/AKfycbybZODU6d0pha1BXpCg0B4ghyXPRjntanjL0sgobunbVGlm4e85tZwYGRWp0wF9SvRk/exec';
 
     (function initClientFromQuery() {
       const params = new URLSearchParams(window.location.search);
       const clientParam = (params.get('client') || '').trim();
       const input = document.getElementById('ownerClientId');
-      if (input) {
-        input.value = clientParam || 'genesis-cakes-up-bakery-7962';
+      if (input && clientParam) {
+        input.value = clientParam;
       }
     })();
 
@@ -272,11 +273,17 @@
       };
     }
 
-    async function apiPost(payload) {
-      const response = await fetch(API_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
+    async function apiRequest(payload) {
+      const url = new URL(API_URL);
+      Object.entries(payload).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+          url.searchParams.set(key, String(value));
+        }
+      });
+
+      const response = await fetch(url.toString(), {
+        method: 'GET',
+        redirect: 'follow'
       });
 
       const text = await response.text();
@@ -285,7 +292,7 @@
       } catch (err) {
         return {
           ok: false,
-          error: text || ('HTTP ' + response.status)
+          error: 'Server returned non-JSON response (HTTP ' + response.status + '). Check API_URL and Apps Script Web App deployment.'
         };
       }
     }
@@ -301,7 +308,7 @@
       const auth = getAuth();
       setMessage('loginMsg', 'Checking PIN and loading dashboard...', false);
 
-      const data = await apiPost({
+      const data = await apiRequest({
         action: 'getOwnerData',
         ...auth
       });
@@ -311,7 +318,7 @@
         return;
       }
 
-      setMessage('loginMsg', 'Dashboard unlocked.', false);
+      setMessage('loginMsg', 'Dashboard unlocked for ' + (data.business_name || data.client_id) + '.', false);
       document.getElementById('dashboardSection').style.display = 'block';
       renderDashboardData(data);
     }
@@ -363,36 +370,24 @@
 
     async function addCatalogItem() {
       const auth = getAuth();
-      const name = String(document.getElementById('cakeName')?.value ?? '').trim();
-      const price_ugx = String(document.getElementById('cakePrice')?.value ?? '').trim();
-      const media_type = String(document.getElementById('cakeMediaType')?.value ?? 'image').trim();
-      const image_url = String(document.getElementById('cakeImageUrl')?.value ?? '').trim();
-      const description = String(document.getElementById('cakeDescription')?.value ?? '').trim();
-
-      const data = await apiPost({
+      const data = await apiRequest({
         action: 'addCatalogItem',
         ...auth,
-        name,
-        price_ugx,
-        media_type,
-        image_url,
-        description
+        name: String(document.getElementById('cakeName')?.value ?? '').trim(),
+        price_ugx: String(document.getElementById('cakePrice')?.value ?? '').trim(),
+        media_type: String(document.getElementById('cakeMediaType')?.value ?? 'image').trim(),
+        image_url: String(document.getElementById('cakeImageUrl')?.value ?? '').trim(),
+        description: String(document.getElementById('cakeDescription')?.value ?? '').trim()
       });
 
-      const msg = document.getElementById('catalogMsg');
-      if (msg) {
-        msg.textContent = data.ok ? 'Cake added to catalog.' : (data.error || 'Failed to add cake.');
-        msg.className = 'msg ' + (data.ok ? 'ok' : 'err');
-      }
-      if (data.ok) {
-        loadOwnerDashboard();
-      }
+      setMessage('catalogMsg', data.ok ? 'Cake added to catalog.' : (data.error || 'Failed to add cake.'), !data.ok);
+      if (data.ok) loadOwnerDashboard();
     }
 
     async function updateOrderStatus(orderId, status) {
       if (!status) return;
       const auth = getAuth();
-      const data = await apiPost({
+      const data = await apiRequest({
         action: 'updateOrderStatus',
         ...auth,
         order_id: orderId,
@@ -408,8 +403,7 @@
 
     async function recordPayment() {
       const auth = getAuth();
-      const msg = document.getElementById('ledgerMsg');
-      const data = await apiPost({
+      const data = await apiRequest({
         action: 'recordPayment',
         ...auth,
         order_id: String(document.getElementById('payOrderId')?.value ?? '').trim(),
@@ -418,13 +412,8 @@
         note: String(document.getElementById('payNote')?.value ?? '').trim()
       });
 
-      if (msg) {
-        msg.textContent = data.ok ? 'Payment recorded.' : (data.error || 'Failed to record payment.');
-        msg.className = 'msg ' + (data.ok ? 'ok' : 'err');
-      }
-      if (data.ok) {
-        loadOwnerDashboard();
-      }
+      setMessage('ledgerMsg', data.ok ? 'Payment recorded.' : (data.error || 'Failed to record payment.'), !data.ok);
+      if (data.ok) loadOwnerDashboard();
     }
 
     function escapeHtml(str) {
