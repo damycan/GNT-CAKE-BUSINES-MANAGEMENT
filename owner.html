@@ -114,6 +114,7 @@
     input[type="text"],
     input[type="password"],
     input[type="tel"],
+    input[type="url"],
     textarea {
       width: 100%;
       background: var(--bg-input);
@@ -293,7 +294,7 @@
     <div class="top-bar">
       <div>
         <h1 id="ownerHeading">Owner Portal</h1>
-        <p id="ownerSubheading">Manage bakery branding, cake catalog, and incoming orders</p>
+        <p id="ownerSubheading">Manage bakery branding, cake catalog, videos, and incoming orders</p>
       </div>
       <div class="top-actions">
         <a id="openStoreBtn" class="btn-secondary" href="#" target="_blank" rel="noopener noreferrer">Open Storefront</a>
@@ -301,7 +302,6 @@
       </div>
     </div>
 
-    <!-- Auth / Unlock Card -->
     <div class="card" id="authCard">
       <h2 class="card-title">Owner Access</h2>
       <form id="authForm">
@@ -322,10 +322,10 @@
       </form>
     </div>
 
-    <!-- Workspace -->
     <div id="workspaceSection" class="hidden-section">
       <div class="tabs-bar">
         <button type="button" class="tab-btn active" data-tab="catalogTab">Cake Catalog</button>
+        <button type="button" class="tab-btn" data-tab="videosTab">Videos</button>
         <button type="button" class="tab-btn" data-tab="ordersTab">Orders</button>
         <button type="button" class="tab-btn" data-tab="settingsTab">Bakery Settings</button>
       </div>
@@ -380,6 +380,50 @@
               </thead>
               <tbody id="catalogTableBody">
                 <tr><td colspan="5" style="color: var(--text-muted);">No cakes loaded yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Videos Tab -->
+      <div id="videosTab" class="tab-panel">
+        <div class="card">
+          <h2 class="card-title">Post a Bakery Video</h2>
+          <form id="videoForm">
+            <div class="form-grid">
+              <div>
+                <label for="videoTitle">Video Title *</label>
+                <input type="text" id="videoTitle" placeholder="e.g., Decorating Our Vanilla Layer Cake" required />
+              </div>
+              <div>
+                <label for="videoUrl">Video Link (YouTube, MP4, or Google Drive) *</label>
+                <input type="url" id="videoUrl" placeholder="https://..." required />
+              </div>
+              <div class="full-width">
+                <button type="submit" class="btn-primary" id="saveVideoBtn">Publish Video</button>
+              </div>
+            </div>
+            <div id="videoStatus" class="status-msg status-info"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+            <h2 class="card-title" style="margin-bottom: 0;">Published Videos</h2>
+            <button type="button" class="btn-secondary" id="refreshVideosBtn">Refresh Videos</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Link</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="videosTableBody">
+                <tr><td colspan="3" style="color: var(--text-muted);">No videos posted yet.</td></tr>
               </tbody>
             </table>
           </div>
@@ -443,13 +487,14 @@
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbzwGoC3UyB0lm6uUnJqh_xComDs8-yqA92W2mxqjs7FxVc3XWNhn7K6OEge1T1q1uib/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbzPlx5NEAyEJ2h7xwKfcM0yo9Odz09RnrAABqNTDZxkPock1CNuU-Kf1qF8bHZiQQLk/exec";
     const GITHUB_BASE = "https://damycan.github.io/GNT-CAKE-BUSINES-MANAGEMENT";
 
     let activeSession = {
       clientId: "",
       accessKey: "",
       cakes: [],
+      videos: [],
       orders: [],
       settings: {}
     };
@@ -521,6 +566,7 @@
       const settings = data.settings || {};
       activeSession.settings = settings;
       activeSession.cakes = data.catalog || data.cakes || data.items || [];
+      activeSession.videos = data.videos || [];
       activeSession.orders = data.orders || [];
 
       const bName = settings.businessName || settings.business_name || data.businessName || activeSession.clientId;
@@ -532,6 +578,7 @@
       document.getElementById("setTagline").value = settings.tagline || "";
 
       renderCatalogTable(activeSession.cakes);
+      renderVideosTable(activeSession.videos);
       renderOrdersTable(activeSession.orders);
     }
 
@@ -604,6 +651,57 @@
         tr.appendChild(tdName);
         tr.appendChild(tdPrice);
         tr.appendChild(tdDesc);
+        tr.appendChild(tdAct);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderVideosTable(videos) {
+      const tbody = document.getElementById("videosTableBody");
+      tbody.innerHTML = "";
+
+      if (!Array.isArray(videos) || videos.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 3;
+        td.style.color = "var(--text-muted)";
+        td.textContent = "No videos posted yet.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+        return;
+      }
+
+      videos.forEach(function(vid, idx) {
+        const id = vid.id || vid.videoId || String(idx);
+        const title = vid.title || "Bakery Video";
+        const url = vid.url || "";
+
+        const tr = document.createElement("tr");
+
+        const tdTitle = document.createElement("td");
+        tdTitle.textContent = title;
+
+        const tdLink = document.createElement("td");
+        const a = document.createElement("a");
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.style.color = "#93c5fd";
+        a.textContent = url;
+        tdLink.appendChild(a);
+
+        const tdAct = document.createElement("td");
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-danger";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", function() {
+          deleteVideoItem(id, title);
+        });
+        tdAct.appendChild(delBtn);
+
+        tr.appendChild(tdTitle);
+        tr.appendChild(tdLink);
         tr.appendChild(tdAct);
         tbody.appendChild(tr);
       });
@@ -799,6 +897,55 @@
       }
     }
 
+    async function handleVideoSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById("saveVideoBtn");
+      const title = document.getElementById("videoTitle").value.trim();
+      const url = document.getElementById("videoUrl").value.trim();
+
+      btn.disabled = true;
+      setMsg("videoStatus", "Publishing video...", "info");
+
+      try {
+        await callApi({
+          action: "addVideo",
+          clientId: activeSession.clientId,
+          client_id: activeSession.clientId,
+          licenseKey: activeSession.accessKey,
+          title: title,
+          url: url
+        });
+        document.getElementById("videoForm").reset();
+        await refreshOwnerData();
+        setMsg("videoStatus", "Video published to storefront.", "ok");
+      } catch (err) {
+        console.error("Save video error:", err);
+        setMsg("videoStatus", "Error: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteVideoItem(id, title) {
+      if (!window.confirm('Remove video "' + title + '"?')) return;
+      setMsg("videoStatus", "Removing video...", "info");
+      try {
+        await callApi({
+          action: "deleteVideo",
+          id: id,
+          videoId: id,
+          clientId: activeSession.clientId,
+          client_id: activeSession.clientId,
+          licenseKey: activeSession.accessKey
+        });
+        await refreshOwnerData();
+        setMsg("videoStatus", "Video removed.", "ok");
+      } catch (err) {
+        console.error("Delete video error:", err);
+        setMsg("videoStatus", "Error: " + err.message, "err");
+      }
+    }
+
     async function handleSettingsSubmit(e) {
       e.preventDefault();
       const btn = document.getElementById("saveSettingsBtn");
@@ -839,7 +986,7 @@
     }
 
     function lockSession() {
-      activeSession = { clientId: "", accessKey: "", cakes: [], orders: [], settings: {} };
+      activeSession = { clientId: "", accessKey: "", cakes: [], videos: [], orders: [], settings: {} };
       try {
         sessionStorage.removeItem("gnt_owner_access_key");
       } catch (err) {
@@ -855,6 +1002,7 @@
     document.getElementById("authForm").addEventListener("submit", handleAuthSubmit);
     document.getElementById("cakeForm").addEventListener("submit", handleCakeSubmit);
     document.getElementById("cancelEditBtn").addEventListener("click", resetCakeForm);
+    document.getElementById("videoForm").addEventListener("submit", handleVideoSubmit);
     document.getElementById("settingsForm").addEventListener("submit", handleSettingsSubmit);
     document.getElementById("logoutBtn").addEventListener("click", lockSession);
 
@@ -865,6 +1013,16 @@
         setMsg("cakeStatus", "Catalog refreshed.", "ok");
       } catch (err) {
         setMsg("cakeStatus", "Error: " + err.message, "err");
+      }
+    });
+
+    document.getElementById("refreshVideosBtn").addEventListener("click", async function() {
+      setMsg("videoStatus", "Refreshing videos...", "info");
+      try {
+        await refreshOwnerData();
+        setMsg("videoStatus", "Videos refreshed.", "ok");
+      } catch (err) {
+        setMsg("videoStatus", "Error: " + err.message, "err");
       }
     });
 
