@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin — Client & License Provisioning</title>
+  <title>Admin Console — Genesis Cake Management</title>
   <style>
     :root {
       --bg-dark: #0b0e17;
@@ -23,7 +23,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
     }
 
     body {
@@ -31,39 +31,30 @@
       color: var(--text-main);
       min-height: 100vh;
       padding: 28px 16px 64px;
-      position: relative;
-      overflow-x: hidden;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: -20%;
-      background:
-        radial-gradient(circle at 18% 20%, rgba(255, 46, 99, 0.14), transparent 45%),
-        radial-gradient(circle at 82% 80%, rgba(56, 189, 248, 0.10), transparent 45%);
-      z-index: -1;
-      pointer-events: none;
     }
 
     .container {
-      max-width: 860px;
+      max-width: 1080px;
       margin: 0 auto;
     }
 
-    .page-header {
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
       margin-bottom: 24px;
     }
 
-    .page-header h1 {
+    .top-bar h1 {
       font-size: 1.75rem;
       font-weight: 800;
-      letter-spacing: 0.3px;
     }
 
-    .page-header p {
+    .top-bar p {
       color: var(--text-muted);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       margin-top: 4px;
     }
 
@@ -73,17 +64,22 @@
       border-radius: 16px;
       padding: 22px;
       margin-bottom: 22px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
     }
 
     .card-title {
       font-size: 1.15rem;
       font-weight: 700;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    .form-group {
-      margin-bottom: 14px;
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
     }
 
     label {
@@ -96,16 +92,16 @@
 
     input[type="text"],
     input[type="email"],
+    input[type="password"],
     input[type="tel"] {
       width: 100%;
       background: var(--bg-input);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px 14px;
+      padding: 11px 13px;
       color: var(--text-main);
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       outline: none;
-      transition: border-color 0.2s;
     }
 
     input:focus {
@@ -113,63 +109,38 @@
     }
 
     .btn-primary {
-      width: 100%;
       background: var(--accent);
       color: #ffffff;
       border: none;
       border-radius: 10px;
-      padding: 13px 18px;
-      font-size: 0.98rem;
+      padding: 11px 16px;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s, opacity 0.2s;
     }
 
     .btn-primary:hover:not(:disabled) {
       background: var(--accent-hover);
     }
 
-    .btn-primary:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
     .btn-secondary {
       background: var(--bg-input);
       color: var(--text-main);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 0.85rem;
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
-      transition: border-color 0.2s, background 0.2s;
+      text-decoration: none;
+      display: inline-block;
     }
 
     .btn-secondary:hover {
       border-color: var(--accent);
-      background: #242d45;
     }
 
-    .btn-copy {
-      background: rgba(255, 255, 255, 0.08);
-      color: #e2e8f0;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      margin-left: 8px;
-      white-space: nowrap;
-    }
-
-    .btn-copy:hover {
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    .status-banner {
+    .status-msg {
       margin-top: 12px;
       font-size: 0.9rem;
       min-height: 20px;
@@ -179,41 +150,15 @@
     .status-err { color: var(--danger); }
     .status-info { color: var(--text-muted); }
 
-    .result-box {
+    .credentials-box {
       display: none;
-      margin-top: 18px;
+      margin-top: 16px;
       background: var(--bg-box);
       border: 1px solid rgba(34, 197, 94, 0.35);
       border-radius: 12px;
       padding: 16px;
-    }
-
-    .result-row {
-      margin-bottom: 10px;
       font-size: 0.9rem;
-      line-height: 1.5;
-      word-break: break-all;
-    }
-
-    .result-row:last-child {
-      margin-bottom: 0;
-    }
-
-    .link-anchor {
-      color: #60a5fa;
-      text-decoration: underline;
-    }
-
-    .list-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .list-header .card-title {
-      margin-bottom: 0;
+      line-height: 1.65;
     }
 
     .table-wrap {
@@ -223,328 +168,337 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
 
     th, td {
       text-align: left;
       padding: 10px 12px;
       border-bottom: 1px solid var(--border);
+      vertical-align: top;
     }
 
     th {
       color: var(--text-muted);
-      font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       text-transform: uppercase;
     }
 
-    .mini-link {
-      color: #ff6b93;
-      text-decoration: none;
-      font-weight: 600;
-      margin-right: 10px;
+    .hidden-section {
+      display: none;
     }
 
-    .mini-link:hover {
-      text-decoration: underline;
+    @media (max-width: 680px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="page-header">
-      <h1>Admin Portal</h1>
-      <p>Register bakery clients, provision sheets/licenses, and generate GitHub Pages Owner & Store links</p>
+    <div class="top-bar">
+      <div>
+        <h1>Admin Provisioning Console</h1>
+        <p>Activate bakeries, issue License Keys &amp; Owner PINs, and reset owner PINs when needed</p>
+      </div>
+      <button type="button" class="btn-secondary" id="lockAdminBtn" style="display: none;">Lock Admin</button>
     </div>
 
-    <div class="card">
-      <h2 class="card-title">Register New Client</h2>
-      <form id="registerClientForm">
-        <div class="form-group">
-          <label for="businessName">Business Name *</label>
-          <input type="text" id="businessName" placeholder="e.g., MME Bakery" required />
+    <!-- Admin Access Gate -->
+    <div class="card" id="adminGateCard">
+      <h2 class="card-title">Admin Passcode Required</h2>
+      <form id="adminGateForm">
+        <div class="form-grid">
+          <div class="full-width">
+            <label for="adminPasscodeInput">Admin Passcode *</label>
+            <input type="password" id="adminPasscodeInput" placeholder="Enter admin passcode" required />
+          </div>
+          <div class="full-width">
+            <button type="submit" class="btn-primary" id="adminUnlockBtn">Unlock Admin Console</button>
+          </div>
         </div>
-
-        <div class="form-group">
-          <label for="ownerEmail">Owner Email *</label>
-          <input type="email" id="ownerEmail" placeholder="e.g., owner@example.com" required />
-        </div>
-
-        <div class="form-group">
-          <label for="ownerWhatsapp">Bakery WhatsApp Number (digits with country code)</label>
-          <input type="tel" id="ownerWhatsapp" placeholder="e.g., 256746803012" />
-        </div>
-
-        <button type="submit" class="btn-primary" id="createBtn">
-          Create Sheet & Generate License
-        </button>
-
-        <div id="formStatus" class="status-banner status-info"></div>
+        <div id="adminGateStatus" class="status-msg status-info"></div>
       </form>
-
-      <div id="resultBox" class="result-box">
-        <div class="result-row"><strong>Business:</strong> <span id="resBusiness"></span></div>
-        <div class="result-row">
-          <strong>Client ID:</strong> <span id="resClientId"></span>
-          <button type="button" class="btn-copy" id="copyClientIdBtn">Copy</button>
-        </div>
-        <div class="result-row">
-          <strong>License Key:</strong> <span id="resLicenseKey"></span>
-          <button type="button" class="btn-copy" id="copyLicenseKeyBtn">Copy</button>
-        </div>
-        <div class="result-row">
-          <strong>Owner Link:</strong>
-          <a id="resOwnerLink" class="link-anchor" href="#" target="_blank" rel="noopener noreferrer"></a>
-          <button type="button" class="btn-copy" id="copyOwnerLinkBtn">Copy</button>
-        </div>
-        <div class="result-row">
-          <strong>Store Link:</strong>
-          <a id="resStoreLink" class="link-anchor" href="#" target="_blank" rel="noopener noreferrer"></a>
-          <button type="button" class="btn-copy" id="copyStoreLinkBtn">Copy</button>
-        </div>
-      </div>
     </div>
 
-    <div class="card">
-      <div class="list-header">
-        <h2 class="card-title">Registered Clients</h2>
-        <button type="button" class="btn-secondary" id="refreshBtn">Refresh List</button>
+    <!-- Protected Admin Console -->
+    <div id="adminConsoleBody" class="hidden-section">
+      <div class="card">
+        <h2 class="card-title">Provision New Bakery Client</h2>
+        <form id="provisionForm">
+          <div class="form-grid">
+            <div>
+              <label for="bizName">Bakery / Business Name *</label>
+              <input type="text" id="bizName" placeholder="e.g., Sweet Crumb Bakery" required />
+            </div>
+            <div>
+              <label for="bizEmail">Owner Email *</label>
+              <input type="email" id="bizEmail" placeholder="owner@example.com" required />
+            </div>
+            <div class="full-width">
+              <label for="bizWhatsapp">Owner WhatsApp Number (digits with country code)</label>
+              <input type="tel" id="bizWhatsapp" placeholder="e.g., 256746803012" />
+            </div>
+            <div class="full-width">
+              <button type="submit" class="btn-primary" id="provisionBtn">Create Client &amp; Issue Credentials</button>
+            </div>
+          </div>
+          <div id="provisionStatus" class="status-msg status-info"></div>
+        </form>
+
+        <div id="credentialsBox" class="credentials-box"></div>
       </div>
-      <div id="clientsStatus" class="status-banner status-info" style="margin-top: 0; margin-bottom: 10px;"></div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Client ID</th>
-              <th>Business</th>
-              <th>License Key</th>
-              <th>Portals</th>
-            </tr>
-          </thead>
-          <tbody id="clientsBody">
-            <tr>
-              <td colspan="4" style="color: var(--text-muted);">Loading registered clients...</td>
-            </tr>
-          </tbody>
-        </table>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+          <h2 class="card-title" style="margin-bottom: 0;">Registered Clients</h2>
+          <button type="button" class="btn-secondary" id="refreshClientsBtn">Refresh Registry</button>
+        </div>
+        <div id="registryStatus" class="status-msg status-info" style="margin-top: 0; margin-bottom: 10px;"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Client ID</th>
+                <th>Business</th>
+                <th>License Key</th>
+                <th>Owner PIN</th>
+                <th>Links &amp; PIN Reset</th>
+              </tr>
+            </thead>
+            <tbody id="clientsTableBody">
+              <tr><td colspan="5" style="color: var(--text-muted);">No clients loaded yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbzwGoC3UyB0lm6uUnJqh_xComDs8-yqA92W2mxqjs7FxVc3XWNhn7K6OEge1T1q1uib/exec";
-    const GITHUB_BASE = "https://damycan.github.io/GNT-CAKE-BUSINES-MANAGEMENT";
+    const API_URL = "https://script.google.com/macros/s/AKfycbw0D8mDZOU_wdHsnOUi_9TAn_F54dK86OiYWLc5XU3meflnV326LTEtV-GVnl_htoZK/exec";
+    const ADMIN_PASSCODE = "GENESIS-ADMIN-2026";
+    const PAGES_BASE = "https://damycan.github.io/GNT-CAKE-BUSINES-MANAGEMENT";
 
-    function buildPortalLinks(clientId) {
-      const encoded = encodeURIComponent(String(clientId || "").trim());
-      return {
-        ownerLink: GITHUB_BASE + "/owner.html?client=" + encoded,
-        storeLink: GITHUB_BASE + "/index.html?client=" + encoded
-      };
-    }
+    let activeAdminKey = "";
 
-    async function safeApiRequest(url, options) {
-      const response = await fetch(url, options || {});
-      const rawText = await response.text();
-
-      if (!response.ok) {
-        throw new Error("HTTP " + response.status + ": " + rawText.slice(0, 140));
-      }
-
-      try {
-        return JSON.parse(rawText);
-      } catch (err) {
-        throw new Error("Backend did not return valid JSON. Check Code.gs ContentService output and Web App deployment.");
-      }
-    }
-
-    function setBanner(el, message, type) {
+    function setMsg(id, text, type) {
+      const el = document.getElementById(id);
       if (!el) return;
-      el.textContent = message;
-      el.className = "status-banner status-" + (type || "info");
+      el.textContent = text;
+      el.className = "status-msg status-" + (type || "info");
     }
 
-    function renderCreatedClient(payload, fallbackBusiness) {
-      const data = (payload && payload.data) ? payload.data : (payload || {});
-      const clientId = data.clientId || data.client_id || "";
-      const business = data.businessName || data.business_name || fallbackBusiness;
-      const licenseKey = data.licenseKey || data.license_key || "";
+    async function postAdmin(payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(Object.assign({}, payload, { adminKey: activeAdminKey }))
+      });
+      const text = await res.text();
+      const parsed = JSON.parse(text);
+      if (parsed.ok === false || parsed.success === false || parsed.error) {
+        throw new Error(parsed.error || parsed.message || "Admin request failed.");
+      }
+      return parsed.data || parsed;
+    }
 
-      if (!clientId) {
-        throw new Error("Backend did not return a Client ID. Ensure Code.gs is redeployed with registerClient.");
+    async function loadClientsRegistry() {
+      setMsg("registryStatus", "Loading registered clients...", "info");
+      const url = API_URL + "?action=getClients&adminKey=" + encodeURIComponent(activeAdminKey);
+      const res = await fetch(url);
+      const text = await res.text();
+      const parsed = JSON.parse(text);
+      if (parsed.ok === false || parsed.success === false || parsed.error) {
+        throw new Error(parsed.error || parsed.message || "Failed to load registry.");
       }
 
-      const links = buildPortalLinks(clientId);
-
-      document.getElementById("resBusiness").textContent = business;
-      document.getElementById("resClientId").textContent = clientId;
-      document.getElementById("resLicenseKey").textContent = licenseKey || "—";
-
-      const ownerEl = document.getElementById("resOwnerLink");
-      ownerEl.href = links.ownerLink;
-      ownerEl.textContent = links.ownerLink;
-
-      const storeEl = document.getElementById("resStoreLink");
-      storeEl.href = links.storeLink;
-      storeEl.textContent = links.storeLink;
-
-      document.getElementById("resultBox").style.display = "block";
+      const list = parsed.clients || (parsed.data && parsed.data.clients) || [];
+      renderClientsTable(list);
+      setMsg("registryStatus", "Loaded " + list.length + " client(s).", "ok");
     }
 
-    async function handleRegisterSubmit(e) {
-      e.preventDefault();
-      const statusEl = document.getElementById("formStatus");
-      const createBtn = document.getElementById("createBtn");
+    function renderClientsTable(clients) {
+      const tbody = document.getElementById("clientsTableBody");
+      tbody.innerHTML = "";
 
-      const businessName = document.getElementById("businessName").value.trim();
-      const ownerEmail = document.getElementById("ownerEmail").value.trim();
-      const ownerWhatsapp = document.getElementById("ownerWhatsapp").value.trim().replace(/[^0-9]/g, "");
-
-      if (!businessName || !ownerEmail) {
-        setBanner(statusEl, "Please enter both Business Name and Owner Email.", "err");
+      if (!Array.isArray(clients) || clients.length === 0) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 5;
+        td.style.color = "var(--text-muted)";
+        td.textContent = "No registered clients found.";
+        tr.appendChild(td);
+        tbody.appendChild(tr);
         return;
       }
 
-      createBtn.disabled = true;
-      setBanner(statusEl, "Creating client sheet and generating license...", "info");
+      clients.forEach(function(c) {
+        const cid = c.clientId || "";
+        const tr = document.createElement("tr");
 
-      try {
-        const result = await safeApiRequest(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "registerClient",
-            businessName: businessName,
-            ownerEmail: ownerEmail,
-            whatsapp: ownerWhatsapp
-          })
+        const tdId = document.createElement("td");
+        tdId.textContent = cid;
+
+        const tdBiz = document.createElement("td");
+        tdBiz.textContent = c.businessName || cid;
+
+        const tdLic = document.createElement("td");
+        tdLic.textContent = c.licenseKey || "";
+
+        const tdPin = document.createElement("td");
+        tdPin.textContent = c.ownerPin || "(none)";
+
+        const tdAct = document.createElement("td");
+
+        const storeLink = document.createElement("a");
+        storeLink.className = "btn-secondary";
+        storeLink.style.marginRight = "6px";
+        storeLink.href = PAGES_BASE + "/index.html?client=" + encodeURIComponent(cid);
+        storeLink.target = "_blank";
+        storeLink.rel = "noopener noreferrer";
+        storeLink.textContent = "Store";
+
+        const ownerLink = document.createElement("a");
+        ownerLink.className = "btn-secondary";
+        ownerLink.style.marginRight = "6px";
+        ownerLink.href = PAGES_BASE + "/owner.html?client=" + encodeURIComponent(cid);
+        ownerLink.target = "_blank";
+        ownerLink.rel = "noopener noreferrer";
+        ownerLink.textContent = "Owner";
+
+        const resetBtn = document.createElement("button");
+        resetBtn.type = "button";
+        resetBtn.className = "btn-secondary";
+        resetBtn.textContent = "Reset PIN";
+        resetBtn.addEventListener("click", function() {
+          handleResetPin(cid);
         });
 
-        if (result.success === false || result.ok === false || result.error) {
-          throw new Error(result.error || result.message || "Failed to register client.");
-        }
+        tdAct.appendChild(storeLink);
+        tdAct.appendChild(ownerLink);
+        tdAct.appendChild(resetBtn);
 
-        renderCreatedClient(result, businessName);
-        setBanner(statusEl, "Client sheet and license created successfully.", "ok");
-        loadClients();
+        tr.appendChild(tdId);
+        tr.appendChild(tdBiz);
+        tr.appendChild(tdLic);
+        tr.appendChild(tdPin);
+        tr.appendChild(tdAct);
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function handleResetPin(clientId) {
+      if (!window.confirm("Generate a new Owner PIN for " + clientId + "?")) return;
+      setMsg("registryStatus", "Resetting Owner PIN for " + clientId + "...", "info");
+      try {
+        const res = await postAdmin({ action: "resetOwnerPin", clientId: clientId });
+        await loadClientsRegistry();
+        setMsg("registryStatus", "New Owner PIN for " + clientId + ": " + res.ownerPin, "ok");
       } catch (err) {
-        console.error("Registration error:", err);
-        setBanner(statusEl, "Error: " + err.message, "err");
+        setMsg("registryStatus", "PIN reset error: " + err.message, "err");
+      }
+    }
+
+    document.getElementById("adminGateForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const entered = document.getElementById("adminPasscodeInput").value.trim();
+      if (!entered || entered !== ADMIN_PASSCODE) {
+        setMsg("adminGateStatus", "Invalid admin passcode.", "err");
+        return;
+      }
+
+      activeAdminKey = entered;
+      try {
+        sessionStorage.setItem("gnt_admin_key", activeAdminKey);
+      } catch (err) {
+        // Ignore storage error
+      }
+
+      document.getElementById("adminGateCard").classList.add("hidden-section");
+      document.getElementById("adminConsoleBody").classList.remove("hidden-section");
+      document.getElementById("lockAdminBtn").style.display = "inline-block";
+      setMsg("adminGateStatus", "", "info");
+
+      try {
+        await loadClientsRegistry();
+      } catch (err) {
+        setMsg("registryStatus", "Error loading registry: " + err.message, "err");
+      }
+    });
+
+    document.getElementById("lockAdminBtn").addEventListener("click", function() {
+      activeAdminKey = "";
+      try {
+        sessionStorage.removeItem("gnt_admin_key");
+      } catch (err) {
+        // Ignore storage error
+      }
+      document.getElementById("adminPasscodeInput").value = "";
+      document.getElementById("adminConsoleBody").classList.add("hidden-section");
+      document.getElementById("adminGateCard").classList.remove("hidden-section");
+      document.getElementById("lockAdminBtn").style.display = "none";
+      setMsg("adminGateStatus", "Admin console locked.", "info");
+    });
+
+    document.getElementById("provisionForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById("provisionBtn");
+      const bizName = document.getElementById("bizName").value.trim();
+      const bizEmail = document.getElementById("bizEmail").value.trim();
+      const bizWhatsapp = document.getElementById("bizWhatsapp").value.trim().replace(/[^0-9]/g, "");
+
+      btn.disabled = true;
+      setMsg("provisionStatus", "Provisioning client and spreadsheet...", "info");
+
+      try {
+        const created = await postAdmin({
+          action: "registerClient",
+          businessName: bizName,
+          ownerEmail: bizEmail,
+          whatsapp: bizWhatsapp
+        });
+
+        const box = document.getElementById("credentialsBox");
+        box.style.display = "block";
+        box.innerHTML =
+          "<strong>Client Activated — Send these to Owner:</strong><br>" +
+          "Client ID: <strong>" + created.clientId + "</strong><br>" +
+          "License Key: <strong>" + created.licenseKey + "</strong><br>" +
+          "Owner PIN: <strong>" + created.ownerPin + "</strong><br>" +
+          "Owner Portal: <a style='color:#93c5fd;' href='" + PAGES_BASE + "/owner.html?client=" + encodeURIComponent(created.clientId) + "' target='_blank'>Open Owner Portal</a>";
+
+        document.getElementById("provisionForm").reset();
+        setMsg("provisionStatus", "Client provisioned successfully.", "ok");
+        await loadClientsRegistry();
+      } catch (err) {
+        setMsg("provisionStatus", "Provisioning error: " + err.message, "err");
       } finally {
-        createBtn.disabled = false;
+        btn.disabled = false;
       }
-    }
+    });
 
-    async function loadClients() {
-      const tbody = document.getElementById("clientsBody");
-      const statusEl = document.getElementById("clientsStatus");
-      setBanner(statusEl, "Loading registered clients...", "info");
-
+    document.getElementById("refreshClientsBtn").addEventListener("click", async function() {
       try {
-        const data = await safeApiRequest(API_URL + "?action=getClients");
-        const clients = Array.isArray(data) ? data : (data.clients || data.data || []);
-
-        tbody.innerHTML = "";
-
-        if (!clients.length) {
-          const emptyRow = document.createElement("tr");
-          const emptyCell = document.createElement("td");
-          emptyCell.colSpan = 4;
-          emptyCell.style.color = "var(--text-muted)";
-          emptyCell.textContent = "No clients found in registry yet.";
-          emptyRow.appendChild(emptyCell);
-          tbody.appendChild(emptyRow);
-          setBanner(statusEl, "0 clients loaded.", "info");
-          return;
-        }
-
-        clients.forEach(function(client) {
-          const cid = client.clientId || client.client_id || "";
-          const bname = client.businessName || client.business_name || "Unnamed Bakery";
-          const lkey = client.licenseKey || client.license_key || "—";
-          const links = buildPortalLinks(cid);
-
-          const tr = document.createElement("tr");
-
-          const tdId = document.createElement("td");
-          tdId.textContent = cid;
-
-          const tdName = document.createElement("td");
-          tdName.textContent = bname;
-
-          const tdKey = document.createElement("td");
-          tdKey.textContent = lkey;
-
-          const tdPortals = document.createElement("td");
-
-          const ownerLink = document.createElement("a");
-          ownerLink.className = "mini-link";
-          ownerLink.href = links.ownerLink;
-          ownerLink.target = "_blank";
-          ownerLink.rel = "noopener noreferrer";
-          ownerLink.textContent = "Owner";
-
-          const storeLink = document.createElement("a");
-          storeLink.className = "mini-link";
-          storeLink.href = links.storeLink;
-          storeLink.target = "_blank";
-          storeLink.rel = "noopener noreferrer";
-          storeLink.textContent = "Store";
-
-          tdPortals.appendChild(ownerLink);
-          tdPortals.appendChild(storeLink);
-
-          tr.appendChild(tdId);
-          tr.appendChild(tdName);
-          tr.appendChild(tdKey);
-          tr.appendChild(tdPortals);
-          tbody.appendChild(tr);
-        });
-
-        setBanner(statusEl, "Loaded " + clients.length + " client(s).", "ok");
+        await loadClientsRegistry();
       } catch (err) {
-        console.error("Load clients error:", err);
-        tbody.innerHTML = "";
-        const errRow = document.createElement("tr");
-        const errCell = document.createElement("td");
-        errCell.colSpan = 4;
-        errCell.style.color = "var(--danger)";
-        errCell.textContent = "Could not load client list.";
-        errRow.appendChild(errCell);
-        tbody.appendChild(errRow);
-        setBanner(statusEl, "Error: " + err.message, "err");
+        setMsg("registryStatus", "Error: " + err.message, "err");
       }
+    });
+
+    try {
+      const savedKey = sessionStorage.getItem("gnt_admin_key");
+      if (savedKey === ADMIN_PASSCODE) {
+        activeAdminKey = savedKey;
+        document.getElementById("adminGateCard").classList.add("hidden-section");
+        document.getElementById("adminConsoleBody").classList.remove("hidden-section");
+        document.getElementById("lockAdminBtn").style.display = "inline-block";
+        loadClientsRegistry();
+      }
+    } catch (err) {
+      // Ignore storage error
     }
-
-    function copyElementText(elementId) {
-      const el = document.getElementById(elementId);
-      if (!el || !navigator.clipboard) return;
-      navigator.clipboard.writeText(el.textContent || "");
-    }
-
-    function copyElementHref(anchorId) {
-      const el = document.getElementById(anchorId);
-      if (!el || !el.href || !navigator.clipboard) return;
-      navigator.clipboard.writeText(el.href);
-    }
-
-    document.getElementById("registerClientForm").addEventListener("submit", handleRegisterSubmit);
-    document.getElementById("refreshBtn").addEventListener("click", loadClients);
-    document.getElementById("copyClientIdBtn").addEventListener("click", function() {
-      copyElementText("resClientId");
-    });
-    document.getElementById("copyLicenseKeyBtn").addEventListener("click", function() {
-      copyElementText("resLicenseKey");
-    });
-    document.getElementById("copyOwnerLinkBtn").addEventListener("click", function() {
-      copyElementHref("resOwnerLink");
-    });
-    document.getElementById("copyStoreLinkBtn").addEventListener("click", function() {
-      copyElementHref("resStoreLink");
-    });
-
-    loadClients();
   </script>
 </body>
 </html>
