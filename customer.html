@@ -47,13 +47,13 @@
     }
 
     .container {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
     }
 
     .hero {
       text-align: center;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
 
     .hero h1 {
@@ -68,10 +68,105 @@
       font-size: 0.98rem;
     }
 
+    /* Animated Image Marquee Strip */
+    .motion-section {
+      margin-bottom: 28px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    .motion-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .motion-header h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .motion-hint {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .marquee-viewport {
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 14px;
+      width: max-content;
+      animation: glideCakes 28s linear infinite;
+    }
+
+    .marquee-viewport:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes glideCakes {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .slide-pill {
+      width: 175px;
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .slide-pill:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .slide-pill img {
+      width: 100%;
+      height: 105px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .slide-pill-caption {
+      padding: 8px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .catalog-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
     .section-title {
       font-size: 1.25rem;
       font-weight: 700;
-      margin-bottom: 14px;
+    }
+
+    .search-box {
+      min-width: 240px;
+      flex: 0 1 320px;
     }
 
     .status-text {
@@ -84,7 +179,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
       gap: 18px;
-      margin-bottom: 32px;
+      margin-bottom: 34px;
     }
 
     .cake-card {
@@ -162,6 +257,58 @@
       background: var(--accent-hover);
     }
 
+    /* Videos Section */
+    .videos-section {
+      margin-bottom: 34px;
+    }
+
+    .videos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 18px;
+      margin-top: 12px;
+    }
+
+    .video-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      padding: 14px;
+    }
+
+    .video-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .video-frame-wrap {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      background: var(--bg-box);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .video-frame-wrap iframe,
+    .video-frame-wrap video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .video-link-fallback {
+      display: inline-block;
+      margin-top: 10px;
+      color: #93c5fd;
+      font-size: 0.85rem;
+      text-decoration: none;
+    }
+
     .card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -189,6 +336,7 @@
     }
 
     input[type="text"],
+    input[type="search"],
     input[type="tel"],
     input[type="date"],
     select,
@@ -323,13 +471,37 @@
   <div class="container">
     <div class="hero">
       <h1 id="storeTitle">Loading Bakery...</h1>
-      <p id="storeTagline">Freshly baked to order • Select a cake below or customize yours</p>
+      <p id="storeTagline">Freshly baked to order • Browse cakes in motion, search, or watch our videos</p>
     </div>
 
-    <h2 class="section-title">Available Cakes</h2>
+    <!-- Animated Showcase Strip -->
+    <section class="motion-section" id="motionSection">
+      <div class="motion-header">
+        <h2>Cake Motion Showcase</h2>
+        <span class="motion-hint">Hover to pause • Click any cake to select</span>
+      </div>
+      <div class="marquee-viewport">
+        <div class="marquee-track" id="marqueeTrack"></div>
+      </div>
+    </section>
+
+    <!-- Search + Catalog -->
+    <div class="catalog-toolbar">
+      <h2 class="section-title">Available Cakes</h2>
+      <div class="search-box">
+        <input type="search" id="cakeSearch" placeholder="Search cakes by name or flavor..." aria-label="Search cakes" />
+      </div>
+    </div>
     <div id="catalogStatus" class="status-text">Loading cake catalog...</div>
     <div id="catalogGrid" class="catalog-grid"></div>
 
+    <!-- Bakery Videos -->
+    <section class="videos-section" id="videosSection" style="display: none;">
+      <h2 class="section-title">Bakery Videos</h2>
+      <div id="videosGrid" class="videos-grid"></div>
+    </section>
+
+    <!-- Order Form -->
     <div class="card">
       <h2 class="section-title">Complete Your Cake Order</h2>
       <form id="orderForm">
@@ -408,12 +580,13 @@
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbzwGoC3UyB0lm6uUnJqh_xComDs8-yqA92W2mxqjs7FxVc3XWNhn7K6OEge1T1q1uib/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbzPlx5NEAyEJ2h7xwKfcM0yo9Odz09RnrAABqNTDZxkPock1CNuU-Kf1qF8bHZiQQLk/exec";
     const FALLBACK_WHATSAPP = "256746803012";
 
+    let allCatalogItems = [];
     let storeSettings = {
       businessName: "Genesis Net Bakery",
-      tagline: "Freshly baked to order \u2022 Select a cake below or customize yours",
+      tagline: "Freshly baked to order \u2022 Browse cakes in motion, search, or watch our videos",
       whatsapp: FALLBACK_WHATSAPP
     };
 
@@ -502,10 +675,85 @@
       document.getElementById("orderForm").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    function renderCatalog(items) {
+    function populateCakeSelect(items) {
+      const selectEl = document.getElementById("cakeSelect");
+      const currentVal = selectEl.value;
+      selectEl.innerHTML = "";
+
+      const defaults = [
+        "Custom Birthday Cake",
+        "Wedding / Celebration Cake",
+        "Cupcakes & Treats"
+      ];
+
+      defaults.forEach(function(defName) {
+        const opt = document.createElement("option");
+        opt.value = defName;
+        opt.textContent = defName;
+        selectEl.appendChild(opt);
+      });
+
+      items.forEach(function(item) {
+        const name = item.name || item.title || item.cakeName || "";
+        if (!name) return;
+        const price = item.price ? String(item.price) : "";
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = price ? (name + " (" + price + ")") : name;
+        selectEl.appendChild(opt);
+      });
+
+      if (currentVal) {
+        selectEl.value = currentVal;
+      }
+    }
+
+    function renderMotionStrip(items) {
+      const track = document.getElementById("marqueeTrack");
+      const section = document.getElementById("motionSection");
+      track.innerHTML = "";
+
+      if (!Array.isArray(items) || items.length === 0) {
+        section.style.display = "none";
+        return;
+      }
+
+      section.style.display = "block";
+      const loopList = items.concat(items);
+
+      loopList.forEach(function(item) {
+        const name = item.name || item.title || item.cakeName || "Signature Cake";
+        const rawImg = String(item.image || item.imageUrl || item.img || "").trim();
+        const fallback = createFallbackSvg(name);
+
+        const pill = document.createElement("div");
+        pill.className = "slide-pill";
+        pill.addEventListener("click", function() {
+          chooseCake(name);
+        });
+
+        const img = document.createElement("img");
+        img.alt = name;
+        img.src = rawImg || fallback;
+        img.onerror = function() {
+          img.onerror = null;
+          img.src = fallback;
+        };
+
+        const cap = document.createElement("div");
+        cap.className = "slide-pill-caption";
+        cap.textContent = name;
+
+        pill.appendChild(img);
+        pill.appendChild(cap);
+        track.appendChild(pill);
+      });
+    }
+
+    function renderCatalog(items, queryText) {
       const grid = document.getElementById("catalogGrid");
       const statusEl = document.getElementById("catalogStatus");
-      const selectEl = document.getElementById("cakeSelect");
+      const term = String(queryText || "").trim().toLowerCase();
 
       grid.innerHTML = "";
 
@@ -514,28 +762,32 @@
         return;
       }
 
-      statusEl.textContent = "Showing " + items.length + " available cake(s).";
+      const filtered = term
+        ? items.filter(function(item) {
+            const hay = (
+              (item.name || item.title || "") + " " +
+              (item.description || item.desc || "") + " " +
+              (item.price || "")
+            ).toLowerCase();
+            return hay.indexOf(term) !== -1;
+          })
+        : items;
 
-      items.forEach(function(item) {
+      if (filtered.length === 0) {
+        statusEl.textContent = 'No cakes match "' + queryText + '".';
+        return;
+      }
+
+      statusEl.textContent = term
+        ? ("Found " + filtered.length + " matching cake(s).")
+        : ("Showing " + filtered.length + " available cake(s).");
+
+      filtered.forEach(function(item) {
         const name = item.name || item.title || item.cakeName || "Signature Cake";
         const desc = item.description || item.desc || "Baked fresh to order.";
         const price = item.price ? String(item.price) : "Custom Quote";
         const rawImg = String(item.image || item.imageUrl || item.img || "").trim();
         const fallbackSrc = createFallbackSvg(name);
-
-        let existsInSelect = false;
-        for (let i = 0; i < selectEl.options.length; i++) {
-          if (selectEl.options[i].value === name) {
-            existsInSelect = true;
-            break;
-          }
-        }
-        if (!existsInSelect) {
-          const opt = document.createElement("option");
-          opt.value = name;
-          opt.textContent = name + (item.price ? " (" + price + ")" : "");
-          selectEl.appendChild(opt);
-        }
 
         const card = document.createElement("div");
         card.className = "cake-card";
@@ -586,6 +838,82 @@
       });
     }
 
+    function toEmbedUrl(rawUrl) {
+      const u = String(rawUrl || "").trim();
+      const ytWatch = u.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      if (ytWatch && ytWatch[1]) {
+        return { type: "iframe", src: "https://www.youtube.com/embed/" + ytWatch[1] };
+      }
+      const ytShorts = u.match(/youtube\.com\/shorts\/([A-Za-z0-9_-]{6,})/);
+      if (ytShorts && ytShorts[1]) {
+        return { type: "iframe", src: "https://www.youtube.com/embed/" + ytShorts[1] };
+      }
+      const driveMatch = u.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/);
+      if (driveMatch && driveMatch[1]) {
+        return { type: "iframe", src: "https://drive.google.com/file/d/" + driveMatch[1] + "/preview" };
+      }
+      if (/\.mp4(\?.*)?$/i.test(u) || /\.webm(\?.*)?$/i.test(u)) {
+        return { type: "video", src: u };
+      }
+      return { type: "link", src: u };
+    }
+
+    function renderVideos(videos) {
+      const section = document.getElementById("videosSection");
+      const grid = document.getElementById("videosGrid");
+      grid.innerHTML = "";
+
+      if (!Array.isArray(videos) || videos.length === 0) {
+        section.style.display = "none";
+        return;
+      }
+
+      section.style.display = "block";
+
+      videos.forEach(function(vid) {
+        const title = vid.title || "Bakery Showcase";
+        const url = vid.url || "";
+        if (!url) return;
+
+        const card = document.createElement("div");
+        card.className = "video-card";
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "video-title";
+        titleEl.textContent = title;
+        card.appendChild(titleEl);
+
+        const media = toEmbedUrl(url);
+        if (media.type === "iframe") {
+          const wrap = document.createElement("div");
+          wrap.className = "video-frame-wrap";
+          const iframe = document.createElement("iframe");
+          iframe.src = media.src;
+          iframe.allowFullscreen = true;
+          wrap.appendChild(iframe);
+          card.appendChild(wrap);
+        } else if (media.type === "video") {
+          const wrap = document.createElement("div");
+          wrap.className = "video-frame-wrap";
+          const video = document.createElement("video");
+          video.src = media.src;
+          video.controls = true;
+          wrap.appendChild(video);
+          card.appendChild(wrap);
+        }
+
+        const link = document.createElement("a");
+        link.className = "video-link-fallback";
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Watch video in new tab";
+        card.appendChild(link);
+
+        grid.appendChild(card);
+      });
+    }
+
     async function loadStorefront() {
       const clientId = getClientId();
       const statusEl = document.getElementById("catalogStatus");
@@ -613,7 +941,7 @@
 
         storeSettings = {
           businessName: settings.businessName || settings.business_name || data.businessName || data.business_name || clientId,
-          tagline: settings.tagline || "Freshly baked to order \u2022 Select a cake below or customize yours",
+          tagline: settings.tagline || "Freshly baked to order \u2022 Browse cakes in motion, search, or watch our videos",
           whatsapp: String(settings.whatsapp || settings.phone || data.whatsapp || FALLBACK_WHATSAPP).replace(/[^0-9]/g, "") || FALLBACK_WHATSAPP
         };
 
@@ -621,8 +949,11 @@
         taglineEl.textContent = storeSettings.tagline;
         document.title = storeSettings.businessName + " — Order Cakes";
 
-        const catalog = data.catalog || data.cakes || data.items || [];
-        renderCatalog(catalog);
+        allCatalogItems = data.catalog || data.cakes || data.items || [];
+        populateCakeSelect(allCatalogItems);
+        renderMotionStrip(allCatalogItems);
+        renderCatalog(allCatalogItems, document.getElementById("cakeSearch").value);
+        renderVideos(data.videos || []);
       } catch (err) {
         console.error("Storefront load error:", err);
         titleEl.textContent = "Bakery Storefront";
@@ -712,6 +1043,10 @@
         submitBtn.disabled = false;
       }
     }
+
+    document.getElementById("cakeSearch").addEventListener("input", function(e) {
+      renderCatalog(allCatalogItems, e.target.value);
+    });
 
     document.querySelectorAll('input[name="fulfillment"]').forEach(function(radio) {
       radio.addEventListener("change", updateFulfillmentUi);
