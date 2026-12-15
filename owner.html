@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Owner Portal — Bakery & Cake Management</title>
+  <title>Owner Portal — Bakery &amp; Cake Management</title>
   <style>
     :root {
       --bg-dark: #0b0e17;
@@ -294,7 +294,7 @@
     <div class="top-bar">
       <div>
         <h1 id="ownerHeading">Owner Portal</h1>
-        <p id="ownerSubheading">Manage bakery branding, cake catalog, videos, and incoming orders</p>
+        <p id="ownerSubheading">Sign in with your License Key and Owner PIN</p>
       </div>
       <div class="top-actions">
         <a id="openStoreBtn" class="btn-secondary" href="#" target="_blank" rel="noopener noreferrer">Open Storefront</a>
@@ -303,7 +303,7 @@
     </div>
 
     <div class="card" id="authCard">
-      <h2 class="card-title">Owner Access</h2>
+      <h2 class="card-title">Owner Sign-In (License Key + PIN)</h2>
       <form id="authForm">
         <div class="form-grid">
           <div>
@@ -311,8 +311,12 @@
             <input type="text" id="authClientId" placeholder="e.g., mme-bakery-6131" required />
           </div>
           <div>
-            <label for="authAccessKey">License Key or Owner PIN *</label>
-            <input type="password" id="authAccessKey" placeholder="e.g., LIC-F061C4E0-FBE9 or PIN" required />
+            <label for="authLicenseKey">License Key *</label>
+            <input type="text" id="authLicenseKey" placeholder="e.g., LIC-F061C4E0-FBE9" required />
+          </div>
+          <div class="full-width">
+            <label for="authOwnerPin">Owner PIN *</label>
+            <input type="password" id="authOwnerPin" placeholder="4-digit Owner PIN from Admin" required />
           </div>
           <div class="full-width">
             <button type="submit" class="btn-primary" id="authBtn">Unlock Bakery Dashboard</button>
@@ -444,9 +448,9 @@
                 <tr>
                   <th>Customer</th>
                   <th>Phone</th>
-                  <th>Cake & Size</th>
+                  <th>Cake &amp; Size</th>
                   <th>Fulfillment / Address</th>
-                  <th>Date & Notes</th>
+                  <th>Date &amp; Notes</th>
                 </tr>
               </thead>
               <tbody id="ordersTableBody">
@@ -487,12 +491,13 @@
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbzPlx5NEAyEJ2h7xwKfcM0yo9Odz09RnrAABqNTDZxkPock1CNuU-Kf1qF8bHZiQQLk/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbw0D8mDZOU_wdHsnOUi_9TAn_F54dK86OiYWLc5XU3meflnV326LTEtV-GVnl_htoZK/exec";
     const GITHUB_BASE = "https://damycan.github.io/GNT-CAKE-BUSINES-MANAGEMENT";
 
     let activeSession = {
       clientId: "",
-      accessKey: "",
+      licenseKey: "",
+      ownerPin: "",
       cakes: [],
       videos: [],
       orders: [],
@@ -546,10 +551,18 @@
     }
 
     async function callApi(payload) {
+      const fullPayload = Object.assign({}, payload, {
+        clientId: activeSession.clientId || payload.clientId,
+        client_id: activeSession.clientId || payload.client_id,
+        licenseKey: activeSession.licenseKey || payload.licenseKey,
+        pin: activeSession.ownerPin || payload.pin,
+        ownerPin: activeSession.ownerPin || payload.ownerPin
+      });
+
       const res = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(fullPayload)
       });
       const raw = await res.text();
       if (!res.ok) {
@@ -779,52 +792,35 @@
     }
 
     async function refreshOwnerData() {
-      if (!activeSession.clientId || !activeSession.accessKey) return;
-      const data = await callApi({
-        action: "ownerLogin",
-        clientId: activeSession.clientId,
-        client_id: activeSession.clientId,
-        licenseKey: activeSession.accessKey,
-        license_key: activeSession.accessKey,
-        pin: activeSession.accessKey,
-        ownerPin: activeSession.accessKey,
-        accessKey: activeSession.accessKey
-      });
+      if (!activeSession.clientId || !activeSession.licenseKey || !activeSession.ownerPin) return;
+      const data = await callApi({ action: "ownerLogin" });
       applyDashboardData(data);
     }
 
     async function handleAuthSubmit(e) {
       e.preventDefault();
       const cid = document.getElementById("authClientId").value.trim();
-      const key = document.getElementById("authAccessKey").value.trim();
+      const lic = document.getElementById("authLicenseKey").value.trim();
+      const pin = document.getElementById("authOwnerPin").value.trim();
       const btn = document.getElementById("authBtn");
 
-      if (!cid || !key) {
-        setMsg("authStatus", "Enter both Client ID and License Key / PIN.", "err");
+      if (!cid || !lic || !pin) {
+        setMsg("authStatus", "Enter Client ID, License Key, and Owner PIN.", "err");
         return;
       }
 
       btn.disabled = true;
-      setMsg("authStatus", "Verifying credentials and loading bakery data...", "info");
+      setMsg("authStatus", "Verifying License Key and Owner PIN...", "info");
 
       try {
-        const data = await callApi({
-          action: "ownerLogin",
-          clientId: cid,
-          client_id: cid,
-          licenseKey: key,
-          license_key: key,
-          pin: key,
-          ownerPin: key,
-          accessKey: key
-        });
-
         activeSession.clientId = cid;
-        activeSession.accessKey = key;
+        activeSession.licenseKey = lic;
+        activeSession.ownerPin = pin;
+
+        const data = await callApi({ action: "ownerLogin" });
 
         try {
           sessionStorage.setItem("gnt_owner_client_id", cid);
-          sessionStorage.setItem("gnt_owner_access_key", key);
         } catch (err) {
           // Ignore storage error
         }
@@ -837,6 +833,8 @@
         document.getElementById("logoutBtn").style.display = "inline-flex";
         setMsg("authStatus", "", "info");
       } catch (err) {
+        activeSession.licenseKey = "";
+        activeSession.ownerPin = "";
         console.error("Owner login error:", err);
         setMsg("authStatus", "Access error: " + err.message, "err");
       } finally {
@@ -852,9 +850,6 @@
         action: editId ? "updateCake" : "addCake",
         id: editId,
         cakeId: editId,
-        clientId: activeSession.clientId,
-        client_id: activeSession.clientId,
-        licenseKey: activeSession.accessKey,
         name: document.getElementById("cakeName").value.trim(),
         price: document.getElementById("cakePrice").value.trim(),
         image: document.getElementById("cakeImage").value.trim(),
@@ -881,14 +876,7 @@
       if (!window.confirm('Delete "' + name + '" from catalog?')) return;
       setMsg("cakeStatus", "Deleting cake...", "info");
       try {
-        await callApi({
-          action: "deleteCake",
-          id: id,
-          cakeId: id,
-          clientId: activeSession.clientId,
-          client_id: activeSession.clientId,
-          licenseKey: activeSession.accessKey
-        });
+        await callApi({ action: "deleteCake", id: id, cakeId: id });
         await refreshOwnerData();
         setMsg("cakeStatus", "Cake deleted.", "ok");
       } catch (err) {
@@ -907,14 +895,7 @@
       setMsg("videoStatus", "Publishing video...", "info");
 
       try {
-        await callApi({
-          action: "addVideo",
-          clientId: activeSession.clientId,
-          client_id: activeSession.clientId,
-          licenseKey: activeSession.accessKey,
-          title: title,
-          url: url
-        });
+        await callApi({ action: "addVideo", title: title, url: url });
         document.getElementById("videoForm").reset();
         await refreshOwnerData();
         setMsg("videoStatus", "Video published to storefront.", "ok");
@@ -930,14 +911,7 @@
       if (!window.confirm('Remove video "' + title + '"?')) return;
       setMsg("videoStatus", "Removing video...", "info");
       try {
-        await callApi({
-          action: "deleteVideo",
-          id: id,
-          videoId: id,
-          clientId: activeSession.clientId,
-          client_id: activeSession.clientId,
-          licenseKey: activeSession.accessKey
-        });
+        await callApi({ action: "deleteVideo", id: id, videoId: id });
         await refreshOwnerData();
         setMsg("videoStatus", "Video removed.", "ok");
       } catch (err) {
@@ -959,9 +933,6 @@
       try {
         await callApi({
           action: "updateSettings",
-          clientId: activeSession.clientId,
-          client_id: activeSession.clientId,
-          licenseKey: activeSession.accessKey,
           businessName: bName,
           whatsapp: whatsapp,
           tagline: tagline
@@ -986,16 +957,11 @@
     }
 
     function lockSession() {
-      activeSession = { clientId: "", accessKey: "", cakes: [], videos: [], orders: [], settings: {} };
-      try {
-        sessionStorage.removeItem("gnt_owner_access_key");
-      } catch (err) {
-        // Ignore storage error
-      }
+      activeSession = { clientId: "", licenseKey: "", ownerPin: "", cakes: [], videos: [], orders: [], settings: {} };
       document.getElementById("workspaceSection").classList.add("hidden-section");
       document.getElementById("authCard").classList.remove("hidden-section");
       document.getElementById("logoutBtn").style.display = "none";
-      document.getElementById("authAccessKey").value = "";
+      document.getElementById("authOwnerPin").value = "";
       setMsg("authStatus", "Session locked.", "info");
     }
 
