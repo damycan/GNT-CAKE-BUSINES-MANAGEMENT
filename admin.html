@@ -123,6 +123,11 @@
       background: var(--accent-hover);
     }
 
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .btn-secondary {
       background: var(--bg-input);
       color: var(--text-main);
@@ -200,7 +205,7 @@
     <div class="top-bar">
       <div>
         <h1>Admin Provisioning Console</h1>
-        <p>Activate bakeries, issue License Keys &amp; Owner PINs, and reset owner PINs when needed</p>
+        <p>Activate bakeries, issue License Keys &amp; Owner PINs, and manage your admin passcode</p>
       </div>
       <button type="button" class="btn-secondary" id="lockAdminBtn" style="display: none;">Lock Admin</button>
     </div>
@@ -273,12 +278,36 @@
           </table>
         </div>
       </div>
+
+      <!-- Change Admin Passcode -->
+      <div class="card">
+        <h2 class="card-title">Change Admin Passcode</h2>
+        <form id="changePasscodeForm">
+          <div class="form-grid">
+            <div>
+              <label for="currentAdminPassInput">Current Admin Passcode *</label>
+              <input type="password" id="currentAdminPassInput" placeholder="Current passcode" required />
+            </div>
+            <div>
+              <label for="newAdminPassInput">New Admin Passcode (min 4 chars) *</label>
+              <input type="password" id="newAdminPassInput" placeholder="Enter new passcode" minlength="4" required />
+            </div>
+            <div class="full-width">
+              <label for="confirmAdminPassInput">Confirm New Admin Passcode *</label>
+              <input type="password" id="confirmAdminPassInput" placeholder="Re-enter new passcode" minlength="4" required />
+            </div>
+            <div class="full-width">
+              <button type="submit" class="btn-primary" id="changePasscodeBtn">Update Admin Passcode</button>
+            </div>
+          </div>
+          <div id="changePasscodeStatus" class="status-msg status-info"></div>
+        </form>
+      </div>
     </div>
   </div>
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbw0D8mDZOU_wdHsnOUi_9TAn_F54dK86OiYWLc5XU3meflnV326LTEtV-GVnl_htoZK/exec";
-    const ADMIN_PASSCODE = "GENESIS-ADMIN-2026";
     const PAGES_BASE = "https://damycan.github.io/GNT-CAKE-BUSINES-MANAGEMENT";
 
     let activeAdminKey = "";
@@ -290,11 +319,12 @@
       el.className = "status-msg status-" + (type || "info");
     }
 
-    async function postAdmin(payload) {
+    async function postAdmin(payload, overrideAdminKey) {
+      const keyToUse = overrideAdminKey !== undefined ? overrideAdminKey : activeAdminKey;
       const res = await fetch(API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(Object.assign({}, payload, { adminKey: activeAdminKey }))
+        body: JSON.stringify(Object.assign({}, payload, { adminKey: keyToUse }))
       });
       const text = await res.text();
       const parsed = JSON.parse(text);
@@ -304,19 +334,20 @@
       return parsed.data || parsed;
     }
 
-    async function loadClientsRegistry() {
-      setMsg("registryStatus", "Loading registered clients...", "info");
-      const url = API_URL + "?action=getClients&adminKey=" + encodeURIComponent(activeAdminKey);
+    async function loadClientsRegistry(passcodeToTest) {
+      const keyToUse = passcodeToTest !== undefined ? passcodeToTest : activeAdminKey;
+      const url = API_URL + "?action=getClients&adminKey=" + encodeURIComponent(keyToUse);
       const res = await fetch(url);
       const text = await res.text();
       const parsed = JSON.parse(text);
       if (parsed.ok === false || parsed.success === false || parsed.error) {
-        throw new Error(parsed.error || parsed.message || "Failed to load registry.");
+        throw new Error(parsed.error || parsed.message || "Invalid admin passcode.");
       }
 
       const list = parsed.clients || (parsed.data && parsed.data.clients) || [];
       renderClientsTable(list);
       setMsg("registryStatus", "Loaded " + list.length + " client(s).", "ok");
+      return list;
     }
 
     function renderClientsTable(clients) {
@@ -404,27 +435,33 @@
     document.getElementById("adminGateForm").addEventListener("submit", async function(e) {
       e.preventDefault();
       const entered = document.getElementById("adminPasscodeInput").value.trim();
-      if (!entered || entered !== ADMIN_PASSCODE) {
-        setMsg("adminGateStatus", "Invalid admin passcode.", "err");
+      const btn = document.getElementById("adminUnlockBtn");
+
+      if (!entered) {
+        setMsg("adminGateStatus", "Enter your admin passcode.", "err");
         return;
       }
 
-      activeAdminKey = entered;
-      try {
-        sessionStorage.setItem("gnt_admin_key", activeAdminKey);
-      } catch (err) {
-        // Ignore storage error
-      }
-
-      document.getElementById("adminGateCard").classList.add("hidden-section");
-      document.getElementById("adminConsoleBody").classList.remove("hidden-section");
-      document.getElementById("lockAdminBtn").style.display = "inline-block";
-      setMsg("adminGateStatus", "", "info");
+      btn.disabled = true;
+      setMsg("adminGateStatus", "Verifying admin passcode...", "info");
 
       try {
-        await loadClientsRegistry();
+        await loadClientsRegistry(entered);
+        activeAdminKey = entered;
+        try {
+          sessionStorage.setItem("gnt_admin_key", activeAdminKey);
+        } catch (err) {
+          // Ignore storage error
+        }
+
+        document.getElementById("adminGateCard").classList.add("hidden-section");
+        document.getElementById("adminConsoleBody").classList.remove("hidden-section");
+        document.getElementById("lockAdminBtn").style.display = "inline-block";
+        setMsg("adminGateStatus", "", "info");
       } catch (err) {
-        setMsg("registryStatus", "Error loading registry: " + err.message, "err");
+        setMsg("adminGateStatus", err.message, "err");
+      } finally {
+        btn.disabled = false;
       }
     });
 
@@ -479,7 +516,45 @@
       }
     });
 
+    document.getElementById("changePasscodeForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const btn = document.getElementById("changePasscodeBtn");
+      const currentPass = document.getElementById("currentAdminPassInput").value.trim();
+      const newPass = document.getElementById("newAdminPassInput").value.trim();
+      const confirmPass = document.getElementById("confirmAdminPassInput").value.trim();
+
+      if (newPass !== confirmPass) {
+        setMsg("changePasscodeStatus", "New passcode and confirmation do not match.", "err");
+        return;
+      }
+
+      btn.disabled = true;
+      setMsg("changePasscodeStatus", "Updating admin passcode...", "info");
+
+      try {
+        await postAdmin({
+          action: "changeAdminPasscode",
+          newPasscode: newPass
+        }, currentPass);
+
+        activeAdminKey = newPass;
+        try {
+          sessionStorage.setItem("gnt_admin_key", activeAdminKey);
+        } catch (err) {
+          // Ignore storage error
+        }
+
+        document.getElementById("changePasscodeForm").reset();
+        setMsg("changePasscodeStatus", "Admin passcode updated in spreadsheet.", "ok");
+      } catch (err) {
+        setMsg("changePasscodeStatus", "Error: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
     document.getElementById("refreshClientsBtn").addEventListener("click", async function() {
+      setMsg("registryStatus", "Refreshing registry...", "info");
       try {
         await loadClientsRegistry();
       } catch (err) {
@@ -489,12 +564,15 @@
 
     try {
       const savedKey = sessionStorage.getItem("gnt_admin_key");
-      if (savedKey === ADMIN_PASSCODE) {
-        activeAdminKey = savedKey;
-        document.getElementById("adminGateCard").classList.add("hidden-section");
-        document.getElementById("adminConsoleBody").classList.remove("hidden-section");
-        document.getElementById("lockAdminBtn").style.display = "inline-block";
-        loadClientsRegistry();
+      if (savedKey) {
+        loadClientsRegistry(savedKey).then(function() {
+          activeAdminKey = savedKey;
+          document.getElementById("adminGateCard").classList.add("hidden-section");
+          document.getElementById("adminConsoleBody").classList.remove("hidden-section");
+          document.getElementById("lockAdminBtn").style.display = "inline-block";
+        }).catch(function() {
+          sessionStorage.removeItem("gnt_admin_key");
+        });
       }
     } catch (err) {
       // Ignore storage error
